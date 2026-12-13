@@ -1,17 +1,9 @@
 use gpui::{Div, div, prelude::*, px};
 
-use crate::{
-    app::LutmaApp,
-    components::dropdown::appearance_dropdown,
-    theme::{Appearance, Palette},
-};
+use crate::{app::LutmaApp, components::dropdown::theme_dropdown, theme::Theme};
 
-pub fn settings(
-    app: &LutmaApp,
-    appearance: Appearance,
-    palette: Palette,
-    cx: &mut Context<LutmaApp>,
-) -> Div {
+pub fn settings(app: &LutmaApp, theme: &Theme, cx: &mut Context<LutmaApp>) -> Div {
+    let palette = theme.palette;
     let follow_system = app.follow_system;
 
     let toggle_background = if follow_system {
@@ -40,13 +32,7 @@ pub fn settings(
             this.toggle_system_theme(window);
             cx.notify();
         }))
-        .child(
-            div()
-                .w(px(18.0))
-                .h(px(18.0))
-                .rounded_full()
-                .bg(thumb_color.rgb()),
-        );
+        .child(div().size(px(18.0)).rounded_full().bg(thumb_color.rgb()));
 
     let toggle = if follow_system {
         toggle.justify_end()
@@ -69,66 +55,109 @@ pub fn settings(
                 .child(
                     div()
                         .text_color(palette.foreground.muted.rgb())
-                        .child("Manage your Lutma preferences."),
+                        .child("Customize your Lutma experience."),
                 ),
         )
-        .child(div().h(px(1.0)).w_full().bg(palette.border.rgb()))
-        .child(div().text_2xl().child("Appearance"))
+        .child(
+            div()
+                .h(px(1.0))
+                .w_full()
+                .bg(palette.border.rgb()),
+        )
         .child(
             div()
                 .flex()
-                .items_center()
-                .justify_between()
+                .flex_col()
+                .gap_2()
+                .child(div().text_2xl().child("Appearance"))
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(palette.foreground.muted.rgb())
+                        .child("Manage the visual appearance of Lutma."),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .p_4()
+                .gap_4()
+                .rounded(px(8.0))
+                .bg(palette.surface.muted.rgb())
                 .child(
                     div()
                         .flex()
-                        .flex_col()
-                        .gap_1()
-                        .child("Follow system theme")
+                        .items_center()
+                        .justify_between()
+                        .gap_6()
                         .child(
                             div()
-                                .text_sm()
-                                .text_color(palette.foreground.muted.rgb())
-                                .child("Follow Windows appearance settings."),
-                        ),
+                                .flex_1()
+                                .flex()
+                                .flex_col()
+                                .gap_1()
+                                .child("Follow system theme")
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .text_color(
+                                            palette.foreground.muted.rgb(),
+                                        )
+                                        .child(
+                                            "Automatically switches between light and dark themes based on your system preferences.",
+                                        ),
+                                ),
+                        )
+                        .child(div().flex_shrink_0().child(toggle)),
                 )
-                .child(toggle),
-        )
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .child("Color theme")
                 .child(
                     div()
-                        .w(px(180.0))
-                        .px_3()
-                        .py_2()
-                        .border_1()
-                        .border_color(palette.border.rgb())
-                        .rounded_sm()
-                        .bg(palette.background.muted.rgb())
-                        .child(app.theme.name.clone()),
+                        .h(px(1.0))
+                        .w_full()
+                        .bg(palette.border.rgb()),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_start()
+                        .justify_between()
+                        .gap_6()
+                        .child(
+                            div()
+                                .flex_1()
+                                .flex()
+                                .flex_col()
+                                .gap_1()
+                                .child("Theme")
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .text_color(
+                                            palette.foreground.muted.rgb(),
+                                        )
+                                        .child(
+                                            "Choose a theme to personalize Lutma's appearance.",
+                                        ),
+                                )
+                                .when(follow_system, |element| {
+                                    element.child(
+                                        div()
+                                            .text_sm()
+                                            .text_color(
+                                                palette.foreground.muted.rgb(),
+                                            )
+                                            .child(
+                                                "Disable system theme following to select a theme.",
+                                            ),
+                                    )
+                                }),
+                        )
+                        .child(
+                            div()
+                                .flex_shrink_0()
+                                .child(theme_dropdown(app, theme, cx)),
+                        ),
                 ),
-        )
-        .child(
-            div()
-                .flex()
-                .items_start()
-                .justify_between()
-                .child(div().py_2().child("Appearance mode"))
-                .child(appearance_dropdown(app, appearance, palette, cx)),
-        )
-        .child(
-            div()
-                .text_sm()
-                .text_color(palette.foreground.muted.rgb())
-                .child(format!(
-                    "{} {} | {}",
-                    app.theme.name,
-                    appearance.label(),
-                    if follow_system { "System" } else { "Manual" },
-                )),
         )
 }

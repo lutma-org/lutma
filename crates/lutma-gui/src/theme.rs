@@ -1,7 +1,13 @@
 use gpui::{Rgba, Window, WindowAppearance, rgb};
 use serde::Deserialize;
+use std::{
+    error::Error,
+    fs, io,
+    path::{Path, PathBuf},
+};
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Appearance {
     Light,
     Dark,
@@ -52,16 +58,33 @@ impl Color {
 }
 
 #[derive(Clone, Copy, Deserialize)]
-pub struct ColorGroup {
+pub struct Background {
     pub default: Color,
     pub muted: Color,
 }
 
 #[derive(Clone, Copy, Deserialize)]
+pub struct ColorGroup {
+    pub default: Color,
+    pub muted: Color,
+    pub bright: Color,
+}
+
+#[derive(Clone, Copy, Deserialize)]
 pub struct Palette {
-    pub background: ColorGroup,
+    pub background: Background,
     pub foreground: ColorGroup,
+    pub surface: ColorGroup,
     pub primary: ColorGroup,
+    pub accent: ColorGroup,
+    pub warn: ColorGroup,
+    pub error: ColorGroup,
+    pub info: ColorGroup,
+    pub success: ColorGroup,
+    pub neutral: ColorGroup,
+    pub pending: ColorGroup,
+    pub progress: ColorGroup,
+    pub frame: Color,
     pub on_primary: Color,
     pub border: Color,
 }
@@ -69,19 +92,64 @@ pub struct Palette {
 #[derive(Deserialize)]
 pub struct Theme {
     pub name: String,
-    pub light: Palette,
-    pub dark: Palette,
+    pub variant: Appearance,
+
+    #[serde(flatten)]
+    pub palette: Palette,
 }
 
-impl Theme {
-    pub fn load() -> Result<Self, serde_json::Error> {
-        serde_json::from_str(include_str!("../assets/themes/lutma.json"))
+#[derive(Deserialize)]
+pub struct ThemeCollection {
+    pub themes: Vec<Theme>,
+}
+
+impl ThemeCollection {
+    fn directory() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/themes")
     }
 
-    pub fn palette(&self, appearance: Appearance) -> Palette {
-        match appearance {
-            Appearance::Light => self.light,
-            Appearance::Dark => self.dark,
+    pub fn load(name: &str) -> Result<Self, Box<dyn Error>> {
+        let path = Self::directory().join(format!("{name}.json"));
+        let content = fs::read_to_string(path)?;
+
+        Ok(serde_json::from_str(&content)?)
+    }
+
+    pub fn load_all() -> Result<Self, Box<dyn Error>> {
+        let mut names = Vec::new();
+        let mut themes = Vec::new();
+
+        for entry in fs::read_dir(Self::directory())? {
+            let entry = entry?;
+            let path = entry.path();
+
+            if !path.is_file() || path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+                continue;
+            }
+
+            if let Some(name) = path.file_stem().and_then(|name| name.to_str()) {
+                names.push(name.to_owned());
+            }
         }
+
+        names.sort();
+
+        for name in names {
+            themes.extend(Self::load(&name)?.themes);
+        }
+
+        if themes.is_empty() {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "No themes available").into());
+        }
+
+        Ok(Self { themes })
+    }
+
+    pub fn find(&self, name: &str) -> Option<&Theme> {
+        self.themes.iter().find(|theme| theme.name == name)
+    }
+
+    pub fn by_appearance(&self, appearance: Appearance) -> Option<&Theme> {
+        self.themes.iter().find(|theme| theme.variant == appearance)
     }
 }

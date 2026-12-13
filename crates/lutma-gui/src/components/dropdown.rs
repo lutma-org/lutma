@@ -1,17 +1,11 @@
-use gpui::{Div, div, prelude::*, px};
+use gpui::{Div, SharedString, div, prelude::*, px};
 
-use crate::{
-    app::LutmaApp,
-    theme::{Appearance, Palette},
-};
+use crate::{app::LutmaApp, theme::Theme};
 
-pub fn appearance_dropdown(
-    app: &LutmaApp,
-    appearance: Appearance,
-    palette: Palette,
-    cx: &mut Context<LutmaApp>,
-) -> Div {
-    let mut dropdown = div().w(px(180.0)).flex().flex_col().gap_1();
+pub fn theme_dropdown(app: &LutmaApp, theme: &Theme, cx: &mut Context<LutmaApp>) -> Div {
+    let palette = theme.palette;
+
+    let mut dropdown = div().w(px(240.0)).flex().flex_col().gap_1();
 
     let trigger = div()
         .w_full()
@@ -24,7 +18,7 @@ pub fn appearance_dropdown(
         .border_color(palette.border.rgb())
         .rounded_sm()
         .bg(palette.background.muted.rgb())
-        .child(appearance.label());
+        .child(theme.name.clone());
 
     if app.follow_system {
         return dropdown.child(
@@ -36,7 +30,7 @@ pub fn appearance_dropdown(
 
     dropdown = dropdown.child(
         trigger
-            .id("appearance-dropdown")
+            .id("theme-dropdown")
             .cursor_pointer()
             .child("v")
             .on_click(cx.listener(|this, _, _, cx| {
@@ -57,8 +51,9 @@ pub fn appearance_dropdown(
             .rounded_sm()
             .bg(palette.background.muted.rgb());
 
-        for option in [Appearance::Light, Appearance::Dark] {
-            let selected = option == appearance;
+        for option in &app.themes.themes {
+            let selected = option.name == theme.name;
+            let name = option.name.clone();
 
             let background = if selected {
                 palette.primary.default
@@ -74,7 +69,7 @@ pub fn appearance_dropdown(
 
             options = options.child(
                 div()
-                    .id(option.label())
+                    .id(SharedString::from(format!("theme-{name}")))
                     .px_3()
                     .py_2()
                     .rounded_sm()
@@ -82,11 +77,11 @@ pub fn appearance_dropdown(
                     .text_color(foreground.rgb())
                     .cursor_pointer()
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.manual_appearance = option;
+                        this.manual_theme = name.clone();
                         this.dropdown_open = false;
                         cx.notify();
                     }))
-                    .child(option.label()),
+                    .child(option.name.clone()),
             );
         }
 

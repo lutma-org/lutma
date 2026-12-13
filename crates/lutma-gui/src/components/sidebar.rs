@@ -7,20 +7,31 @@ use crate::{
 
 pub fn sidebar(selected: Page, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
     div()
-        .w(px(220.0))
-        .h_full()
-        .flex_shrink_0()
+        .size_full()
         .flex()
         .flex_col()
         .p_4()
         .gap_2()
-        .bg(palette.background.muted.rgb())
         .child(div().text_2xl().p_2().child("Lutma"))
-        .child(nav_item(Page::Modules, selected, palette, cx))
-        .child(nav_item(Page::Themes, selected, palette, cx))
-        .child(nav_item(Page::Packages, selected, palette, cx))
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(nav_item(Page::Modules, selected, palette, cx))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .pl(px(12.0))
+                        .gap_1()
+                        .child(nav_item(Page::Themes, selected, palette, cx))
+                        .child(nav_item(Page::Packages, selected, palette, cx)),
+                ),
+        )
         .child(div().flex_1())
         .child(nav_item(Page::Settings, selected, palette, cx))
+        .child(nav_item(Page::About, selected, palette, cx))
 }
 
 fn nav_item(
@@ -30,12 +41,6 @@ fn nav_item(
     cx: &mut Context<LutmaApp>,
 ) -> impl IntoElement + use<> {
     let active = page == selected;
-
-    let background = if active {
-        palette.primary.default
-    } else {
-        palette.background.muted
-    };
 
     let foreground = if active {
         palette.on_primary
@@ -49,13 +54,12 @@ fn nav_item(
         palette.primary.muted
     };
 
-    div()
+    let item = div()
         .id(page.label())
         .w_full()
         .px_4()
         .py_2()
-        .rounded_sm()
-        .bg(background.rgb())
+        .rounded(px(6.0))
         .text_color(foreground.rgb())
         .cursor_pointer()
         .hover(move |style| style.bg(hover.rgb()))
@@ -63,5 +67,11 @@ fn nav_item(
             this.navigate(page);
             cx.notify();
         }))
-        .child(page.label())
+        .child(page.label());
+
+    if active {
+        item.bg(palette.primary.default.rgb())
+    } else {
+        item
+    }
 }

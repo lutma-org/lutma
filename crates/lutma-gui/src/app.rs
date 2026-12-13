@@ -7,7 +7,8 @@ use gpui_platform::application;
 
 use crate::{
     components::sidebar::sidebar,
-    theme::{Appearance, Palette, Theme},
+    theme::{Appearance, Palette, Theme, ThemeCollection},
+    views::about::about,
     views::settings::settings,
 };
 
@@ -17,6 +18,7 @@ pub enum Page {
     Themes,
     Packages,
     Settings,
+    About,
 }
 
 impl Page {
@@ -26,6 +28,7 @@ impl Page {
             Self::Themes => "Themes",
             Self::Packages => "Packages",
             Self::Settings => "Settings",
+            Self::About => "About",
         }
     }
 
@@ -35,23 +38,29 @@ impl Page {
             Self::Themes => "Manage themes for external applications.",
             Self::Packages => "Manage your installed packages.",
             Self::Settings => "Manage your Lutma preferences.",
+            Self::About => "Information about Lutma",
         }
     }
 }
 
 pub struct LutmaApp {
     pub page: Page,
-    pub theme: Theme,
+    pub themes: ThemeCollection,
     pub follow_system: bool,
-    pub manual_appearance: Appearance,
+    pub manual_theme: String,
     pub dropdown_open: bool,
-
     _appearance_subscription: Subscription,
 }
 
 impl LutmaApp {
-    pub fn new(theme: Theme, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(themes: ThemeCollection, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let appearance = Appearance::from_window(window);
+
+        let manual_theme = themes
+            .by_appearance(appearance)
+            .unwrap_or(&themes.themes[0])
+            .name
+            .clone();
 
         let subscription = cx.observe_window_appearance(window, |this, _, cx| {
             if this.follow_system {
@@ -61,25 +70,27 @@ impl LutmaApp {
 
         Self {
             page: Page::Modules,
-            theme,
+            themes,
             follow_system: true,
-            manual_appearance: appearance,
+            manual_theme,
             dropdown_open: false,
             _appearance_subscription: subscription,
         }
     }
 
-    pub fn appearance(&self, window: &Window) -> Appearance {
-        if self.follow_system {
-            Appearance::from_window(window)
+    pub fn active_theme(&self, window: &Window) -> &Theme {
+        let theme = if self.follow_system {
+            self.themes.by_appearance(Appearance::from_window(window))
         } else {
-            self.manual_appearance
-        }
+            self.themes.find(&self.manual_theme)
+        };
+
+        theme.unwrap_or(&self.themes.themes[0])
     }
 
     pub fn toggle_system_theme(&mut self, window: &Window) {
         if self.follow_system {
-            self.manual_appearance = self.appearance(window);
+            self.manual_theme = self.active_theme(window).name.clone();
         }
 
         self.follow_system = !self.follow_system;
@@ -94,22 +105,49 @@ impl LutmaApp {
 
 impl Render for LutmaApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let appearance = self.appearance(window);
-        let palette = self.theme.palette(appearance);
+        let theme = self.active_theme(window);
+        let palette = theme.palette;
 
         let content = match self.page {
-            Page::Settings => settings(self, appearance, palette, cx),
+            Page::Settings => settings(self, theme, cx),
+            Page::About => about(palette),
             page => placeholder(page, palette),
         };
 
         div()
             .size_full()
-            .flex()
-            .flex_row()
+            .p(px(8.0))
             .bg(palette.background.default.rgb())
             .text_color(palette.foreground.default.rgb())
-            .child(sidebar(self.page, palette, cx))
-            .child(div().flex_1().h_full().child(content))
+            .child(
+                div()
+                    .size_full()
+                    .flex()
+                    .flex_row()
+                    .gap(px(8.0))
+                    .p(px(8.0))
+                    .rounded(px(16.0))
+                    .bg(palette.frame.rgb())
+                    .child(
+                        div()
+                            .w(px(220.0))
+                            .h_full()
+                            .flex_shrink_0()
+                            .rounded(px(10.0))
+                            .overflow_hidden()
+                            .bg(palette.surface.default.rgb())
+                            .child(sidebar(self.page, palette, cx)),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .h_full()
+                            .rounded(px(10.0))
+                            .overflow_hidden()
+                            .bg(palette.surface.default.rgb())
+                            .child(content),
+                    ),
+            )
     }
 }
 
@@ -144,7 +182,7 @@ fn placeholder(page: Page, palette: Palette) -> Div {
 }
 
 pub fn run() {
-    let theme = Theme::load().expect("Failed to load Lutma theme");
+    let themes = ThemeCollection::load_all().expect("Failed to load themes");
 
     application()
         .with_quit_mode(QuitMode::LastWindowClosed)
@@ -161,7 +199,7 @@ pub fn run() {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 },
-                move |window, cx| cx.new(|cx| LutmaApp::new(theme, window, cx)),
+                move |window, cx| cx.new(|cx| LutmaApp::new(themes, window, cx)),
             )
             .detach_and_log_err(cx);
 
