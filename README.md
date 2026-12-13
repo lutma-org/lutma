@@ -1,5 +1,14 @@
 # Lutma - environment manager of the future
 
+| Lutma GUI |
+| :---: |
+| ![Lutma GUI](assets/gui-showcase.png) |
+| Current graphical interface powered by GPUI. |
+
+> [!NOTE]
+> Lutma's GUI is under active development and is not yet feature-complete.
+> The screenshot showcases the current UI design.
+
 ## What is Lutma?
 
 Lutma is not your typical single-purpose tool. It aims to install apps (locally or globally) and manage themes for your apps (select apps only, not every app is supported).
@@ -14,7 +23,9 @@ Extend `Lutma` your way - no need to install separate tools when the same functi
 
 ## Installation and usage
 
-Installation and usage instructions will be available once the modules work as intended, rather than relying on mock implementations.
+Lutma is currently under active development. Installation and usage
+instructions will be provided once the core functionality is ready
+for public distribution.
 
 ## Development
 
@@ -53,3 +64,10 @@ To display the available commands and arguments:
 cargo run -p lutma-cli -- --help
 ```
 
+### Running the GUI
+
+To launch Lutma's graphical interface:
+
+​```bash
+cargo run -p lutma-gui
+​```
