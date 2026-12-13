@@ -68,6 +68,6 @@ cargo run -p lutma-cli -- --help
 
 To launch Lutma's graphical interface:
 
-​```bash
+```bash
 cargo run -p lutma-gui
-​```
+```
