@@ -103,7 +103,7 @@ impl WindowsTerminal {
 }
 
 impl ThemeManager for WindowsTerminal {
-    fn add_theme(themes: &[Theme]) -> ThemeResult<()> {
+    fn add_theme(&self, themes: &[Theme]) -> ThemeResult<()> {
         for theme in themes {
             if theme.app_port != "wt" {
                 return Err("Theme is not intended for Windows Terminal".into());
@@ -116,7 +116,7 @@ impl ThemeManager for WindowsTerminal {
                 .parent()
                 .ok_or_else(|| io::Error::other("Invalid fragment path"))?;
 
-            let theme_data = Self::fetch_theme(theme)?;
+            let theme_data = self.fetch_theme(theme)?;
 
             fs::create_dir_all(directory)?;
 
@@ -132,7 +132,7 @@ impl ThemeManager for WindowsTerminal {
         Ok(())
     }
 
-    fn apply_theme(themes: &[Theme]) -> ThemeResult<()> {
+    fn apply_theme(&self, themes: &[Theme]) -> ThemeResult<()> {
         for theme in themes {
             if theme.app_port != "wt" {
                 return Err("Theme is not intended for Windows Terminal".into());
@@ -162,7 +162,7 @@ impl ThemeManager for WindowsTerminal {
         Ok(())
     }
 
-    fn remove_theme(themes: &[Theme]) -> ThemeResult<()> {
+    fn remove_theme(&self, themes: &[Theme]) -> ThemeResult<()> {
         for theme in themes {
             if theme.app_port != "wt" {
                 return Err("Theme is not intended for Windows Terminal".into());
@@ -201,7 +201,7 @@ impl ThemeManager for WindowsTerminal {
         Ok(())
     }
 
-    fn fetch_theme(theme: &Theme) -> ThemeResult<Value> {
+    fn fetch_theme(&self, theme: &Theme) -> ThemeResult<Value> {
         let client = reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(10))
             .build()?;
@@ -219,7 +219,7 @@ impl ThemeManager for WindowsTerminal {
         }
     }
 
-    fn list_themes(installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>> {
+    fn list_themes(&self, installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>> {
         let registry = ThemeRegistry::load()?;
         let mut themes = Vec::new();
 

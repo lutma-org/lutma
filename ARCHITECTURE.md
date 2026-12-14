@@ -110,6 +110,8 @@ Instead, the theme module defines a shared `ThemeManager` trait.
 
 This approach allows each application to have its own theme management logic while maintaining a consistent interface across Lutma.
 
+The CLI passes the application identifier to `lutma_core::theme::resolve_backend`. The resolver selects a backend available on the current platform and returns a shared reference to it. Installation threads can share this reference because the backend implements `Sync`.
+
 #### Theme registry
 
 Theme metadata is stored in the static `ports.toml` registry, which is embedded into the application at compile time.
@@ -147,10 +149,9 @@ To introduce official support for a new application:
 
 1. Create an application-specific `<app>.rs` file within `lutma-core/src/theme/`.
 2. Implement the methods defined by the `ThemeManager` trait.
-3. Register the new implementation in the theme module.
-4. Apply platform-specific compilation restrictions where necessary.
-5. Connect the implementation to the corresponding CLI commands.
-6. Add the available theme ports to `ports.toml`.
+3. Register the module and map its application identifier in `resolve_backend`.
+4. Apply platform-specific compilation restrictions to the module and resolver where necessary.
+5. Add the available theme ports to `ports.toml`.
 
 Application-specific logic should remain within the corresponding backend rather than being duplicated across the CLI and GUI.
 

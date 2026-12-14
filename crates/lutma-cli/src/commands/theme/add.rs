@@ -1,25 +1,14 @@
-use lutma_core::theme::ThemeResult;
+use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
+use lutma_core::theme::{ThemeRegistry, ThemeResult, resolve_backend};
+use std::collections::HashSet;
+use std::thread;
+use std::time::{Duration, Instant};
 
-#[cfg(target_os = "windows")]
-use {
-    indicatif::{MultiProgress, ProgressBar, ProgressStyle},
-    lutma_core::theme::{ThemeManager, ThemeRegistry, windows_terminal::WindowsTerminal},
-    std::{
-        collections::HashSet,
-        thread,
-        time::{Duration, Instant},
-    },
-};
-
-#[cfg(target_os = "windows")]
 pub fn add(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
     let start = Instant::now();
 
     let app = app.ok_or("Specify an application using --app")?;
-
-    if app != "wt" {
-        return Err(format!("Unsupported application: {app}").into());
-    }
+    let backend = resolve_backend(app)?;
 
     let registry = ThemeRegistry::load()?;
 
@@ -74,7 +63,8 @@ pub fn add(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
                 let worker_spinner = spinner.clone();
 
                 let worker = scope.spawn(move || {
-                    let result = WindowsTerminal::add_theme(std::slice::from_ref(theme))
+                    let result = backend
+                        .add_theme(std::slice::from_ref(theme))
                         .map_err(|error| error.to_string());
 
                     worker_spinner.finish_and_clear();
@@ -137,9 +127,4 @@ pub fn add(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
     }
 
     Ok(())
-}
-
-#[cfg(not(target_os = "windows"))]
-pub fn add(_app: Option<&str>, _selectors: &[String]) -> ThemeResult<()> {
-    Err("No supported theme applications on this platform".into())
 }

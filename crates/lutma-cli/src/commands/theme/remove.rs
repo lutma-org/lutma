@@ -1,20 +1,12 @@
-use lutma_core::theme::ThemeResult;
+use lutma_core::theme::{ThemeRegistry, ThemeResult, resolve_backend};
+use std::collections::HashSet;
+use std::time::Instant;
 
-#[cfg(target_os = "windows")]
-use {
-    lutma_core::theme::{ThemeManager, ThemeRegistry, windows_terminal::WindowsTerminal},
-    std::{collections::HashSet, time::Instant},
-};
-
-#[cfg(target_os = "windows")]
 pub fn remove(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
     let start = Instant::now();
 
     let app = app.ok_or("Specify an application using --app")?;
-
-    if app != "wt" {
-        return Err(format!("Unsupported application: {app}").into());
-    }
+    let backend = resolve_backend(app)?;
 
     let registry = ThemeRegistry::load()?;
 
@@ -41,7 +33,7 @@ pub fn remove(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
 
     // Remove themes sequentially.
     for (name, theme) in selected {
-        match WindowsTerminal::remove_theme(std::slice::from_ref(theme)) {
+        match backend.remove_theme(std::slice::from_ref(theme)) {
             Ok(()) => {
                 println!("Successfully removed {name}");
             }
@@ -60,9 +52,4 @@ pub fn remove(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
     }
 
     Ok(())
-}
-
-#[cfg(not(target_os = "windows"))]
-pub fn remove(_app: Option<&str>, _selectors: &[String]) -> ThemeResult<()> {
-    Err("No supported theme applications on this platform".into())
 }

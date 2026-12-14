@@ -1,5 +1,4 @@
-use lutma_core::theme::{ThemeManager, ThemeResult, windows_terminal::WindowsTerminal};
-
+use lutma_core::theme::{ThemeResult, resolve_backend};
 use tabled::{
     builder::Builder,
     settings::{
@@ -12,11 +11,8 @@ use tabled::{
 pub fn list(app: Option<&str>, installed_only: bool) -> ThemeResult<()> {
     crate::ui::status::show_status("Listing themes");
 
-    let themes = match app {
-        Some("wt") => WindowsTerminal::list_themes(installed_only)?,
-        Some(app) => return Err(format!("Unsupported application: {app}").into()),
-        None => return Err("Specify an application using --app".into()),
-    };
+    let app = app.ok_or("Specify an application using --app")?;
+    let themes = resolve_backend(app)?.list_themes(installed_only)?;
 
     if themes.is_empty() {
         println!("No themes found.");

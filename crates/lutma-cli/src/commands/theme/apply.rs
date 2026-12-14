@@ -1,24 +1,13 @@
-use lutma_core::theme::ThemeResult;
+use indicatif::MultiProgress;
+use lutma_core::theme::{ThemeRegistry, ThemeResult, resolve_backend};
+use std::collections::HashSet;
+use std::time::{Duration, Instant};
 
-#[cfg(target_os = "windows")]
-use {
-    indicatif::MultiProgress,
-    lutma_core::theme::{ThemeManager, ThemeRegistry, windows_terminal::WindowsTerminal},
-    std::{
-        collections::HashSet,
-        time::{Duration, Instant},
-    },
-};
-
-#[cfg(target_os = "windows")]
 pub fn apply(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
     let start = Instant::now();
 
     let app = app.ok_or("Specify an application using --app")?;
-
-    if app != "wt" {
-        return Err(format!("Unsupported application: {app}").into());
-    }
+    let backend = resolve_backend(app)?;
 
     let registry = ThemeRegistry::load()?;
 
@@ -52,7 +41,7 @@ pub fn apply(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
 
     // Apply themes sequentially to avoid concurrent settings modifications.
     for (name, theme) in selected {
-        let result = WindowsTerminal::apply_theme(std::slice::from_ref(theme));
+        let result = backend.apply_theme(std::slice::from_ref(theme));
 
         total.inc(1);
         total.force_draw();
@@ -88,9 +77,4 @@ pub fn apply(app: Option<&str>, selectors: &[String]) -> ThemeResult<()> {
     }
 
     Ok(())
-}
-
-#[cfg(not(target_os = "windows"))]
-pub fn apply(_app: Option<&str>, _selectors: &[String]) -> ThemeResult<()> {
-    Err("No supported theme applications on this platform".into())
 }

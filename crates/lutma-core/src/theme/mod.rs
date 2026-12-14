@@ -70,9 +70,21 @@ impl Theme {
 pub type ThemeResult<T> = Result<T, Box<dyn Error>>;
 
 pub trait ThemeManager {
-    fn add_theme(themes: &[Theme]) -> ThemeResult<()>;
-    fn apply_theme(themes: &[Theme]) -> ThemeResult<()>;
-    fn remove_theme(themes: &[Theme]) -> ThemeResult<()>;
-    fn fetch_theme(theme: &Theme) -> ThemeResult<serde_json::Value>;
-    fn list_themes(installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>>;
+    fn add_theme(&self, themes: &[Theme]) -> ThemeResult<()>;
+    fn apply_theme(&self, themes: &[Theme]) -> ThemeResult<()>;
+    fn remove_theme(&self, themes: &[Theme]) -> ThemeResult<()>;
+    fn fetch_theme(&self, theme: &Theme) -> ThemeResult<serde_json::Value>;
+    fn list_themes(&self, installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>>;
+}
+
+/// Returns the backend for an application, shared across installation threads.
+pub fn resolve_backend(app: &str) -> ThemeResult<&'static (dyn ThemeManager + Sync)> {
+    match app {
+        #[cfg(target_os = "windows")]
+        "wt" => Ok(&windows_terminal::WindowsTerminal),
+        #[cfg(target_os = "windows")]
+        _ => Err(format!("Unsupported application: {app}").into()),
+        #[cfg(not(target_os = "windows"))]
+        _ => Err("No supported theme applications on this platform".into()),
+    }
 }
