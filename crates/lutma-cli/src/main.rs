@@ -1,4 +1,6 @@
 use clap::{Parser, Subcommand};
+use commands::theme::{self, Operation};
+use inquire::InquireError;
 use std::process::ExitCode;
 
 mod commands;
@@ -20,19 +22,19 @@ enum Commands {
 enum ThemeCommands {
     /// Install one or more themes
     Add {
-        #[arg(value_name = "THEME[:VARIANT]", required = true)]
+        #[arg(value_name = "THEME[:VARIANT]")]
         themes: Vec<String>,
     },
 
     /// Apply an installed theme
     Apply {
         #[arg(value_name = "THEME[:VARIANT]")]
-        theme: String,
+        theme: Option<String>,
     },
 
     /// Remove one or more installed themes
     Remove {
-        #[arg(value_name = "THEME[:VARIANT]", required = true)]
+        #[arg(value_name = "THEME[:VARIANT]")]
         themes: Vec<String>,
     },
 
@@ -51,48 +53,27 @@ struct Cli {
 }
 
 fn main() -> ExitCode {
-    let args = Cli::parse();
+    let Commands::Theme { app, command } = Cli::parse().command;
 
-    match args.command {
-        Commands::Theme { app, command } => match command {
-            ThemeCommands::Add { themes } => {
-                match commands::theme::add::add(app.as_deref(), &themes) {
-                    Ok(()) => ExitCode::SUCCESS,
-                    Err(error) => {
-                        eprintln!("Error: {error}");
-                        ExitCode::FAILURE
-                    }
-                }
+    let result = match command {
+        ThemeCommands::Add { themes } => theme::run(Operation::Add, app, themes),
+        ThemeCommands::Apply { theme } => {
+            theme::run(Operation::Apply, app, theme.into_iter().collect())
+        }
+        ThemeCommands::Remove { themes } => theme::run(Operation::Remove, app, themes),
+        ThemeCommands::List { installed } => theme::list::list(app.as_deref(), installed),
+    };
+
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => match error.downcast_ref::<InquireError>() {
+            Some(InquireError::OperationCanceled | InquireError::OperationInterrupted) => {
+                eprintln!("Theme selection cancelled.");
+                ExitCode::from(130)
             }
-
-            ThemeCommands::Apply { theme } => {
-                match commands::theme::apply::apply(app.as_deref(), std::slice::from_ref(&theme)) {
-                    Ok(()) => ExitCode::SUCCESS,
-                    Err(error) => {
-                        eprintln!("Error: {error}");
-                        ExitCode::FAILURE
-                    }
-                }
-            }
-
-            ThemeCommands::Remove { themes } => {
-                match commands::theme::remove::remove(app.as_deref(), &themes) {
-                    Ok(()) => ExitCode::SUCCESS,
-                    Err(error) => {
-                        eprintln!("Error: {error}");
-                        ExitCode::FAILURE
-                    }
-                }
-            }
-
-            ThemeCommands::List { installed } => {
-                match commands::theme::list::list(app.as_deref(), installed) {
-                    Ok(()) => ExitCode::SUCCESS,
-                    Err(error) => {
-                        eprintln!("Error: {error}");
-                        ExitCode::FAILURE
-                    }
-                }
+            _ => {
+                eprintln!("Error: {error}");
+                ExitCode::FAILURE
             }
         },
     }

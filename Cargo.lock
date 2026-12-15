@@ -2798,6 +2798,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "inquire"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e8740906750ed5eebb24721bc5261928ed39ac9fb3b7ac78d2d2486f8037c8ab"
+dependencies = [
+ "bitflags",
+ "console",
+ "dyn-clone",
+ "unicode-segmentation",
+ "unicode-width",
+]
+
+[[package]]
 name = "interpolate_name"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3154,6 +3167,7 @@ dependencies = [
  "clap",
  "console",
  "indicatif",
+ "inquire",
  "lutma-core",
  "tabled",
 ]

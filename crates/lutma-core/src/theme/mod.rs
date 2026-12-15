@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::error::Error;
 const REGISTRY: &str = include_str!("ports.toml");
 
@@ -22,6 +23,12 @@ pub struct ThemeRegistry {
 impl ThemeRegistry {
     pub fn load() -> ThemeResult<Self> {
         Ok(toml::from_str(REGISTRY)?)
+    }
+
+    pub fn supported_themes(&self) -> impl Iterator<Item = &Theme> {
+        self.themes
+            .iter()
+            .filter(|theme| resolve_backend(theme.app_port()).is_ok())
     }
 
     pub fn find(&self, app: &str, selector: &str) -> Option<&Theme> {
@@ -53,6 +60,15 @@ impl Theme {
     pub fn id(&self) -> String {
         format!("{}-{}", self.theme_name, self.theme_variant)
     }
+
+    pub fn name(&self) -> &str {
+        &self.theme_name
+    }
+
+    pub fn variant(&self) -> &str {
+        &self.theme_variant
+    }
+
     /// Returns the theme name and variant as a display name.
     pub fn display_name(&self) -> String {
         format!("{} {}", self.theme_name, self.theme_variant)
@@ -75,6 +91,24 @@ pub trait ThemeManager {
     fn remove_theme(&self, themes: &[Theme]) -> ThemeResult<()>;
     fn fetch_theme(&self, theme: &Theme) -> ThemeResult<serde_json::Value>;
     fn list_themes(&self, installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>>;
+}
+
+/// List each registered application's themes once, in registry order.
+pub fn list_themes(app: Option<&str>, installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>> {
+    if let Some(app) = app {
+        return resolve_backend(app)?.list_themes(installed_only);
+    }
+
+    let registry = ThemeRegistry::load()?;
+    let mut seen = HashSet::new();
+    let mut themes = Vec::new();
+    for theme in registry.supported_themes() {
+        let port = theme.app_port();
+        if seen.insert(port) {
+            themes.extend(resolve_backend(port)?.list_themes(installed_only)?);
+        }
+    }
+    Ok(themes)
 }
 
 /// Returns the backend for an application, shared across installation threads.

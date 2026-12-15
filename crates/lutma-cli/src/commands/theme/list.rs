@@ -1,4 +1,4 @@
-use lutma_core::theme::{ThemeResult, resolve_backend};
+use lutma_core::theme::{ThemeResult, list_themes};
 use tabled::{
     builder::Builder,
     settings::{
@@ -11,8 +11,7 @@ use tabled::{
 pub fn list(app: Option<&str>, installed_only: bool) -> ThemeResult<()> {
     crate::ui::status::show_status("Listing themes");
 
-    let app = app.ok_or("Specify an application using --app")?;
-    let themes = resolve_backend(app)?.list_themes(installed_only)?;
+    let themes = list_themes(app, installed_only)?;
 
     if themes.is_empty() {
         println!("No themes found.");
