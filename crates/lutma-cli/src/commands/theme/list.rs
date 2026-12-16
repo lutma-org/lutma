@@ -1,4 +1,4 @@
-use lutma_core::theme::{ThemeResult, list_themes};
+use lutma_theme::{ThemeResult, list_themes};
 use tabled::{
     builder::Builder,
     settings::{

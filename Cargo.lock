@@ -3168,20 +3168,13 @@ dependencies = [
  "console",
  "indicatif",
  "inquire",
- "lutma-core",
+ "lutma-theme",
  "tabled",
 ]
 
 [[package]]
 name = "lutma-core"
 version = "0.1.0"
-dependencies = [
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "toml 1.2.3+spec-1.1.0",
-]
 
 [[package]]
 name = "lutma-gui"
@@ -3191,6 +3184,17 @@ dependencies = [
  "gpui_platform",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "lutma-theme"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 1.2.3+spec-1.1.0",
 ]
 
 [[package]]

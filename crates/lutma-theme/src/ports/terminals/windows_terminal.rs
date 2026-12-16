@@ -1,4 +1,4 @@
-use super::{Theme, ThemeManager, ThemeRegistry, ThemeResult};
+use crate::{Theme, ThemeManager, ThemeRegistry, ThemeResult};
 use serde_json::Value;
 use std::env;
 use std::io;

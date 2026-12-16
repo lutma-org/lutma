@@ -1,5 +1,5 @@
 use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
-use lutma_core::theme::{Theme, ThemeManager, ThemeResult};
+use lutma_theme::{Theme, ThemeManager, ThemeResult};
 use std::thread;
 use std::time::{Duration, Instant};
 

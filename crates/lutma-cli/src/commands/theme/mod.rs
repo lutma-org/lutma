@@ -1,4 +1,4 @@
-use lutma_core::theme::{ThemeRegistry, ThemeResult, resolve_backend};
+use lutma_theme::{ThemeRegistry, ThemeResult, resolve_backend};
 use std::collections::HashSet;
 
 mod add;

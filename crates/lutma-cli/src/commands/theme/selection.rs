@@ -1,7 +1,7 @@
 use super::Operation;
 use crate::ui::menu::{self, Label};
 use inquire::validator::MinLengthValidator;
-use lutma_core::theme::{Theme, ThemeRegistry, ThemeResult, list_themes};
+use lutma_theme::{Theme, ThemeRegistry, ThemeResult, list_themes};
 use std::collections::HashSet;
 use std::io::{self, IsTerminal};
 

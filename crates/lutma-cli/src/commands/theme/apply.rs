@@ -1,5 +1,5 @@
 use indicatif::MultiProgress;
-use lutma_core::theme::{Theme, ThemeManager, ThemeResult};
+use lutma_theme::{Theme, ThemeManager, ThemeResult};
 use std::time::{Duration, Instant};
 
 pub(super) fn apply(

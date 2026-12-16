@@ -1,4 +1,4 @@
-use lutma_core::theme::{Theme, ThemeManager, ThemeResult};
+use lutma_theme::{Theme, ThemeManager, ThemeResult};
 use std::time::Instant;
 
 pub(super) fn remove(

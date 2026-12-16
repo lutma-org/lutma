@@ -1,11 +1,14 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::error::Error;
+
+pub mod ports;
+
+#[cfg(target_os = "windows")]
+pub use ports::terminals::windows_terminal;
+
 const REGISTRY: &str = include_str!("ports.toml");
 
-// Restrict Windows Terminal support to Windows.
-#[cfg(target_os = "windows")]
-pub mod windows_terminal;
 #[derive(Serialize, Deserialize)]
 pub struct Theme {
     theme_name: String,

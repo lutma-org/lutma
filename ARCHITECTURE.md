@@ -2,7 +2,7 @@
 
 ```text
 ├── crates/
-│   ├── lutma-cli/ # Command-line interface for lutma-core
+│   ├── lutma-cli/ # Command-line interface
 │   │   ├── src/
 │   │   │   ├── commands/
 │   │   │   │   ├── theme/
@@ -10,24 +10,32 @@
 │   │   │   │   │   ├── apply.rs
 │   │   │   │   │   ├── list.rs
 │   │   │   │   │   ├── mod.rs
-│   │   │   │   │   └── remove.rs
+│   │   │   │   │   ├── remove.rs
+│   │   │   │   │   └── selection.rs
 │   │   │   │   └── mod.rs
 │   │   │   ├── ui/
 │   │   │   │   ├── execution.rs
+│   │   │   │   ├── menu.rs
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── progress.rs
 │   │   │   │   └── status.rs
 │   │   │   └── main.rs
 │   │   └── Cargo.toml
-│   ├── lutma-core/ # Core application logic and module implementations
+│   ├── lutma-core/ # Shared infrastructure
 │   │   ├── src/
-│   │   │   ├── theme/
-│   │   │   │   ├── mod.rs
-│   │   │   │   ├── ports.toml
-│   │   │   │   └── windows_terminal.rs
 │   │   │   └── lib.rs
 │   │   └── Cargo.toml
-│   └── lutma-gui/ # GPUI frontend that will integrate lutma-core functionality
+│   ├── lutma-theme/ # Application theme management
+│   │   ├── src/
+│   │   │   ├── ports/
+│   │   │   │   ├── terminals/
+│   │   │   │   │   ├── mod.rs
+│   │   │   │   │   └── windows_terminal.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── lib.rs
+│   │   │   └── ports.toml
+│   │   └── Cargo.toml
+│   └── lutma-gui/ # GPUI frontend
 │       ├── assets/
 │       │   └── themes/
 │       │       └── lutma.json
@@ -57,9 +65,10 @@
 
 All crates are placed within the `crates/` directory, where each crate has its own responsibilities.
 
-- `lutma-core` contains the application logic, shared interfaces and module implementations. Modules are organised into separate directories within `src/`, allowing new functionality to be introduced without major changes to existing modules.
-- `lutma-cli` is a terminal-friendly CLI that provides access to the functionality implemented in `lutma-core`. Currently, it has one functional module: the theme management module.
-- `lutma-gui` is a native GPUI application that will integrate functionality from `lutma-core` once the basic modules work as intended. The GUI will provide an alternative way to interact with Lutma without duplicating the core application logic.
+- `lutma-core` is reserved for shared infrastructure.
+- `lutma-theme` manages external application themes. It contains the theme model, embedded registry, backend resolver and application ports.
+- `lutma-cli` parses commands, handles interactive selection and calls `lutma-theme`.
+- `lutma-gui` is a native GPUI application with its own styling and colour palettes.
 
 The CLI commands and terminal UI components are separated. Progress bars, status messages and execution time reporting are handled within `lutma-cli/src/ui/`, keeping terminal-specific presentation outside the core application logic.
 
@@ -110,7 +119,7 @@ Instead, the theme module defines a shared `ThemeManager` trait.
 
 This approach allows each application to have its own theme management logic while maintaining a consistent interface across Lutma.
 
-The CLI passes the application identifier to `lutma_core::theme::resolve_backend`. The resolver selects a backend available on the current platform and returns a shared reference to it. Installation threads can share this reference because the backend implements `Sync`.
+The CLI passes the application identifier to `lutma_theme::resolve_backend`. The resolver selects a backend available on the current platform and returns a shared reference to it. Installation threads can share this reference because the backend implements `Sync`.
 
 #### Theme registry
 
@@ -147,7 +156,7 @@ With the current embedded registry, listing themes does not require an internet 
 
 To introduce official support for a new application:
 
-1. Create an application-specific `<app>.rs` file within `lutma-core/src/theme/`.
+1. Create an application-specific `<app>.rs` file within the appropriate category under `lutma-theme/src/ports/`.
 2. Implement the methods defined by the `ThemeManager` trait.
 3. Register the module and map its application identifier in `resolve_backend`.
 4. Apply platform-specific compilation restrictions to the module and resolver where necessary.
@@ -157,13 +166,13 @@ Application-specific logic should remain within the corresponding backend rather
 
 #### Official application support
 
-Officially supported applications have their implementations maintained within `lutma-core`. Their application-specific architectural decisions are documented separately below.
+Officially supported applications have their implementations maintained within `lutma-theme`. Their application-specific architectural decisions are documented separately below.
 
 ##### Windows Terminal
 
 Windows Terminal is the first implementation of the `ThemeManager` trait and is restricted to Windows through conditional compilation.
 
-Its implementation is located in `lutma-core/src/theme/windows_terminal.rs`.
+Its implementation is located in `lutma-theme/src/ports/terminals/windows_terminal.rs`.
 
 ###### Theme addition
 

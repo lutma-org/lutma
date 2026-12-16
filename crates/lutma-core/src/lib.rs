@@ -1,1 +1,1 @@
-pub mod theme;
+//! Shared infrastructure for Lutma.
