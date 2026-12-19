@@ -3,6 +3,7 @@ members = [
   "crates/lutma-cli",
   "crates/lutma-core",
   "crates/lutma-gui",
+  "crates/lutma-pm",
   "crates/lutma-theme",
 ]
 resolver = "3"
