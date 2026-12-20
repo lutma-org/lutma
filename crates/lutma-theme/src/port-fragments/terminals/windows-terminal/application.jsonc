@@ -1,0 +1,13 @@
+{
+    "$schema": "../../schema.json",
+
+    "schema_version": 1,
+    "app_name": "Windows Terminal",
+    "app_type": "terminal",
+    "platforms": ["windows"],
+
+    // Alias used for selecting the application via CLI.
+    "alias": "wt",
+
+    "format": "json"
+}
