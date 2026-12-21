@@ -31,37 +31,43 @@ for public distribution.
 
 ### Requirements
 
-- [mise](https://mise.jdx.dev/) — manages the required development tools.
+- [Pixi](https://prefix.dev/tools/pixi) — manages the development environment, tool versions and tasks.
 
 ### Getting started
 
-Clone the repository and install the required tools:
+Clone the repository and install the required development tools:
 
 ```bash
-mise install
+pixi install --locked
 ```
 
 ### Development tasks
 
 | Command | Description |
 | --- | --- |
-| `just` | List available recipes |
-| `just check` | Check the entire workspace |
-| `just build` | Build the entire workspace |
-| `just fmt` | Format Rust and TOML files |
-| `just lint` | Lint Rust and TOML files |
-| `just clean` | Clean build artifacts |
+| `pixi task list` | List available tasks |
+| `pixi run check` | Check the entire workspace |
+| `pixi run build` | Build the entire workspace |
+| `pixi run fmt` | Format Rust and TOML files |
+| `pixi run lint` | Lint Rust and TOML files |
+| `pixi run clean` | Clean build artifacts |
+
+### Running tests
+
+```bash
+pixi run cargo test --workspace
+```
 
 ### Running the CLI
 
 ```bash
-cargo run -p lutma-cli -- <arguments>
+pixi run cargo run -p lutma-cli -- <arguments>
 ```
 
 To display the available commands and arguments:
 
 ```bash
-cargo run -p lutma-cli -- --help
+pixi run cargo run -p lutma-cli -- --help
 ```
 
 ### Running the GUI
@@ -69,5 +75,5 @@ cargo run -p lutma-cli -- --help
 To launch Lutma's graphical interface:
 
 ```bash
-cargo run -p lutma-gui
+pixi run cargo run -p lutma-gui
 ```
