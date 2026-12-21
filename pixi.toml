@@ -1,0 +1,26 @@
+[workspace]
+authors = ["Emcho0 <emir.kusundzija@gmail.com>"]
+channels = ["conda-forge"]
+name = "lutma"
+platforms = ["win-64", "linux-64", "osx-64"]
+version = "0.1.0"
+
+[tasks]
+# Check the entire workspace
+check = "cargo check --workspace"
+
+# Build the entire workspace
+build = "cargo build --workspace"
+
+# Format Rust and TOML files
+fmt = "cargo fmt --all && tombi format"
+
+# Lint the entire workspace
+lint = { cmd = "cargo clippy --workspace --all-targets && tombi lint", depends-on = ["check"] }
+
+# Clean build artifacts
+clean = "cargo clean"
+
+[dependencies]
+rust = "==1.100.1"
+tombi = "==1.12.0"
