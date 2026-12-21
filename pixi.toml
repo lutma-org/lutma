@@ -24,3 +24,4 @@ clean = "cargo clean"
 [dependencies]
 rust = "==1.100.1"
 tombi = "==1.12.0"
+rust-src = "==1.100.1"

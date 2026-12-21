@@ -36,14 +36,17 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/kernel-headers_linux-64-4.18.0-he073ed8_9.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_109.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_109.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-unix_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-unknown-linux-gnu-1.100.1-h480d76f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       osx-64:
+      - conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-unix_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-apple-darwin-1.100.1-h9cb622b_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rust-1.100.1-h0a167cc_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/tombi-1.12.0-ha493ad3_0.conda
       win-64:
+      - conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-win_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-pc-windows-msvc-1.100.1-h5a2a77e_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/rust-1.100.1-h72017ee_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/tombi-1.12.0-h5d0c3f9_0.conda
@@ -243,6 +246,30 @@ packages:
   run_exports: {}
   size: 23076302
   timestamp: 1797831843255
+- conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-unix_0.conda
+  sha256: 8a21be56dbdfed90a35e6307f05e13b1f31090d29826a02beb08b8ddc66d7c32
+  md5: 78e5f7592358f66174e4e4715ff4417f
+  depends:
+  - __unix
+  constrains:
+  - rust >=1.100.1,<1.100.2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 7139177
+  timestamp: 1796262354239
+- conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-win_0.conda
+  sha256: 3cc890b5a012842dd71b476cb0aa7b16cd14f17a64bf86d19f8359aff115fe2d
+  md5: 5f9c88b94fc5b4a072d779eaaed288c8
+  depends:
+  - __win
+  constrains:
+  - rust >=1.100.1,<1.100.2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 7147849
+  timestamp: 1796262341353
 - conda: https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-apple-darwin-1.100.1-h9cb622b_1.conda
   sha256: 23e19a544f72da721781bc85211d27ba61003cce7fcdafd0c3a21a50e4736108
   md5: 2b39a6077b42be954f16a919fc479721
