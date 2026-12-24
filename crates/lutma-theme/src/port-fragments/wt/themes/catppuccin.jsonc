@@ -1,0 +1,17 @@
+{
+    "$schema": "../../theme.schema.json",
+    "schema_version": 1,
+    "id": "catppuccin",
+    "name": "Catppuccin",
+    "source": {
+        "type": "github",
+        "repository": "catppuccin/windows-terminal",
+        "ref": "main"
+    },
+    "variants": {
+        "mocha": "mocha.json",
+        "macchiato": "macchiato.json",
+        "latte": "latte.json",
+        "frappe": "frappe.json"
+    }
+}

@@ -1,0 +1,64 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Lutma application",
+    "type": "object",
+    "required": [
+        "schema_version",
+        "id",
+        "name",
+        "category",
+        "platforms",
+        "format"
+    ],
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "schema_version": {
+            "const": 1
+        },
+        "id": {
+            "$ref": "#/$defs/slug"
+        },
+        "name": {
+            "type": "string",
+            "minLength": 1
+        },
+        "category": {
+            "enum": [
+                "terminal",
+                "editor",
+                "browser"
+            ]
+        },
+        "platforms": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+                "enum": [
+                    "windows",
+                    "linux",
+                    "macos"
+                ]
+            }
+        },
+        "format": {
+            "enum": [
+                "json",
+                "jsonc",
+                "toml",
+                "yaml",
+                "lua",
+                "conf"
+            ]
+        }
+    },
+    "additionalProperties": false,
+    "$defs": {
+        "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        }
+    }
+}
