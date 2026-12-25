@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::error::Error;
 
+mod manifest;
 mod registry;
 mod theme;
 
