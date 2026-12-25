@@ -1,9 +1,8 @@
 use crate::{Theme, ThemeManager, ThemeRegistry, ThemeResult};
 use serde_json::Value;
 use std::env;
-use std::io;
-
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tempfile::NamedTempFile;
@@ -33,7 +32,7 @@ impl WindowsTerminal {
         let fragment_path = PathBuf::from(path)
             .join(FRAGMENT_PATH)
             .join(FRAGMENT_NAME)
-            .join(format!("{}-{}.json", theme.theme_name, theme.theme_variant));
+            .join(format!("{}.json", theme.id()));
 
         Some(fragment_path)
     }
@@ -105,7 +104,7 @@ impl WindowsTerminal {
 impl ThemeManager for WindowsTerminal {
     fn add_theme(&self, themes: &[Theme]) -> ThemeResult<()> {
         for theme in themes {
-            if theme.app_port != "wt" {
+            if theme.app_port() != "wt" {
                 return Err("Theme is not intended for Windows Terminal".into());
             }
 
@@ -134,7 +133,7 @@ impl ThemeManager for WindowsTerminal {
 
     fn apply_theme(&self, themes: &[Theme]) -> ThemeResult<()> {
         for theme in themes {
-            if theme.app_port != "wt" {
+            if theme.app_port() != "wt" {
                 return Err("Theme is not intended for Windows Terminal".into());
             }
 
@@ -164,7 +163,7 @@ impl ThemeManager for WindowsTerminal {
 
     fn remove_theme(&self, themes: &[Theme]) -> ThemeResult<()> {
         for theme in themes {
-            if theme.app_port != "wt" {
+            if theme.app_port() != "wt" {
                 return Err("Theme is not intended for Windows Terminal".into());
             }
 
@@ -207,7 +206,7 @@ impl ThemeManager for WindowsTerminal {
             .build()?;
 
         let theme_data: Value = client
-            .get(&theme.port_url)
+            .get(theme.port_url())
             .send()?
             .error_for_status()?
             .json()?;
@@ -223,8 +222,8 @@ impl ThemeManager for WindowsTerminal {
         let registry = ThemeRegistry::load()?;
         let mut themes = Vec::new();
 
-        for theme in registry.themes {
-            if theme.app_port != "wt" {
+        for theme in registry.into_themes() {
+            if theme.app_port() != "wt" {
                 continue;
             }
 

@@ -1,0 +1,11 @@
+{
+    "$schema": "../application.schema.json",
+    "schema_version": 1,
+    "id": "wt",
+    "name": "Windows Terminal",
+    "category": "terminal",
+    "platforms": [
+        "windows"
+    ],
+    "format": "json"
+}

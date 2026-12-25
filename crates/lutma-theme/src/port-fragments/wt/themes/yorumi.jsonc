@@ -1,0 +1,20 @@
+{
+    "$schema": "../../theme.schema.json",
+    "schema_version": 1,
+    "id": "yorumi",
+    "name": "Yorumi",
+    "source": {
+        "type": "github",
+        "repository": "yorumicolors/windows-terminal",
+        "ref": "main"
+    },
+    "variants": {
+        "ether": "yorumi-ether.json",
+        "abyss": "yorumi-abyss.json",
+        "bifrost": "yorumi-bifrost.json",
+        "kraken": "yorumi-kraken.json",
+        "kabocha": "yorumi-kabocha.json",
+        "cosmic": "yorumi-cosmic.json",
+        "ryujin": "yorumi-ryujin.json"
+    }
+}
