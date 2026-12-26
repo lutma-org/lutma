@@ -18,7 +18,9 @@ Lutma is not your typical single-purpose tool. It aims to install apps (locally 
 There are tools that can do the same things as Lutma, but separately. You need to install a package manager first to add apps and development tools. Then, if you want to apply a theme, you either have to install it manually or use a specialised theme manager, which requires additional effort.
 
 ## Project philosophy
+
 **It is just that simple:**
+
 Extend `Lutma` your way - no need to install separate tools when the same functionality can be provided through Lutma's modules.
 
 ## Installation and usage
@@ -27,11 +29,30 @@ Lutma is currently under active development. Installation and usage
 instructions will be provided once the core functionality is ready
 for public distribution.
 
+## Theme management
+
+The theme module currently supports theme installation, application,
+removal and listing for selected applications.
+
+### Supported applications
+
+| Application | Identifier | Platform |
+| --- | --- | --- |
+| Windows Terminal | `wt` | Windows |
+
+Additional applications and themes will be introduced as the module evolves.
+
+For information about listing available themes, run:
+
+```bash
+pixi run cargo run -p lutma-cli -- theme list --help
+```
+
 ## Development
 
 ### Requirements
 
-- [Pixi](https://prefix.dev/tools/pixi) — manages the development environment, tool versions and tasks.
+- [Pixi](https://prefix.dev/tools/pixi) - manages the development environment, tool versions and tasks.
 
 ### Getting started
 
@@ -48,14 +69,22 @@ pixi install --locked
 | `pixi task list` | List available tasks |
 | `pixi run check` | Check the entire workspace |
 | `pixi run build` | Build the entire workspace |
+| `pixi run build:release` | Build the workspace in release mode |
 | `pixi run fmt` | Format Rust and TOML files |
+| `pixi run fmt:check` | Check formatting without modifying files |
 | `pixi run lint` | Lint Rust and TOML files |
+| `pixi run lint:strict` | Treat lint warnings as errors |
+| `pixi run test` | Run workspace tests |
+| `pixi run doc` | Generate workspace documentation |
+| `pixi run deps:tree` | Display the dependency tree |
+| `pixi run deps:duplicates` | Identify duplicate dependencies |
+| `pixi run ci` | Run format, strict lint and test checks |
 | `pixi run clean` | Clean build artifacts |
 
 ### Running tests
 
 ```bash
-pixi run cargo test --workspace
+pixi run test
 ```
 
 ### Running the CLI
@@ -76,4 +105,12 @@ To launch Lutma's graphical interface:
 
 ```bash
 pixi run cargo run -p lutma-gui
+```
+
+### Release builds
+
+Build the entire workspace using Cargo's release profile:
+
+```bash
+pixi run build:release
 ```
