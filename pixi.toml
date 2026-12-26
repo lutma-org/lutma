@@ -7,16 +7,32 @@ version = "0.1.0"
 
 [tasks]
 # Check the entire workspace
-check = "cargo check --workspace"
+check = "cargo check --workspace --all-targets --locked --keep-going"
 
 # Build the entire workspace
-build = "cargo build --workspace"
+build = "cargo build --workspace --locked"
+"build:release" = "cargo build --workspace --release --locked"
 
 # Format Rust and TOML files
 fmt = "cargo fmt --all && tombi format"
+"fmt:check" = "cargo fmt --all -- --check && tombi format --check"
 
-# Lint the entire workspace
-lint = { cmd = "cargo clippy --workspace --all-targets && tombi lint", depends-on = ["check"] }
+# Lint Rust and TOML files
+lint = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint"
+"lint:strict" = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint --error-on-warnings", env = { CARGO_BUILD_WARNINGS = "deny" } }
+
+# Run workspace tests
+test = "cargo test --workspace --locked --no-fail-fast"
+
+# Generate documentation
+doc = "cargo doc --workspace --no-deps --locked"
+
+# Inspect dependencies
+"deps:tree" = "cargo tree --workspace --locked"
+"deps:duplicates" = "cargo tree --workspace --duplicates --locked"
+
+# Continuous integration
+ci = { depends-on = ["fmt:check", "lint:strict", "test"] }
 
 # Clean build artifacts
 clean = "cargo clean"
