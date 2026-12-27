@@ -10,6 +10,7 @@ use crate::{
     theme::{Appearance, Palette, Theme, ThemeCollection},
     views::about::about,
     views::settings::settings,
+    views::themes::{ThemeApp, load_theme_apps, theme_manager},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -49,6 +50,8 @@ pub struct LutmaApp {
     pub follow_system: bool,
     pub manual_theme: String,
     pub dropdown_open: bool,
+    pub theme_apps: Result<Vec<ThemeApp>, String>,
+    pub selected_app: Option<String>,
     _appearance_subscription: Subscription,
 }
 
@@ -74,6 +77,8 @@ impl LutmaApp {
             follow_system: true,
             manual_theme,
             dropdown_open: false,
+            theme_apps: load_theme_apps(),
+            selected_app: None,
             _appearance_subscription: subscription,
         }
     }
@@ -97,6 +102,14 @@ impl LutmaApp {
         self.dropdown_open = false;
     }
 
+    pub fn select_app(&mut self, port: String) {
+        if self.selected_app.as_deref() == Some(port.as_str()) {
+            self.selected_app = None;
+        } else {
+            self.selected_app = Some(port);
+        }
+    }
+
     pub fn navigate(&mut self, page: Page) {
         self.page = page;
         self.dropdown_open = false;
@@ -109,6 +122,7 @@ impl Render for LutmaApp {
         let palette = theme.palette;
 
         let content = match self.page {
+            Page::Themes => theme_manager(self, palette, cx),
             Page::Settings => settings(self, theme, cx),
             Page::About => about(palette),
             page => placeholder(page, palette),
