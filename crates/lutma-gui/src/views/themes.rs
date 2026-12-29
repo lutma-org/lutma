@@ -1,5 +1,5 @@
 use gpui::{Div, SharedString, div, prelude::*, px};
-use lutma_theme::ThemeRegistry;
+use lutma_theme::{Theme, ThemeRegistry};
 
 use crate::{
     app::{LutmaApp, Page},
@@ -11,6 +11,14 @@ use crate::{
 pub struct ThemeApp {
     pub port: String,
     pub name: String,
+}
+
+/// Themes of the selected application.
+pub enum ThemeList {
+    Idle,
+    Loading,
+    Loaded(Vec<(Theme, bool)>),
+    Failed(String),
 }
 
 /// Lists each supported application once, in registry order.
@@ -28,6 +36,14 @@ pub fn load_theme_apps() -> Result<Vec<ThemeApp>, String> {
     }
 
     Ok(apps)
+}
+
+/// Loads themes and their installation status. Reads the filesystem.
+pub fn load_themes(port: &str) -> ThemeList {
+    match lutma_theme::list_themes(Some(port), false) {
+        Ok(themes) => ThemeList::Loaded(themes),
+        Err(error) => ThemeList::Failed(error.to_string()),
+    }
 }
 
 pub fn theme_manager(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
@@ -66,6 +82,15 @@ pub fn theme_manager(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp
         .child(div().h(px(1.0)).w_full().bg(palette.border.rgb()))
         .child(div().text_2xl().child("Applications"))
         .child(content)
+        .child(div().text_2xl().child("Available themes"))
+        .child(
+            div()
+                .id("theme-list")
+                .flex_1()
+                .min_h(px(0.0))
+                .overflow_y_scroll()
+                .child(theme_section(&app.theme_list, palette)),
+        )
 }
 
 fn app_list(
@@ -106,7 +131,7 @@ fn app_list(
                 .cursor_pointer()
                 .hover(move |style| style.bg(hover.rgb()))
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    this.select_app(port.clone());
+                    this.select_app(port.clone(), cx);
                     cx.notify();
                 }))
                 .child(app.name.clone()),
@@ -114,4 +139,69 @@ fn app_list(
     }
 
     list
+}
+
+fn theme_section(list: &ThemeList, palette: Palette) -> Div {
+    match list {
+        ThemeList::Idle => status(
+            StatusKind::Info,
+            "Select an application to see its themes.",
+            palette,
+        ),
+        ThemeList::Loading => status(StatusKind::Info, "Loading themes...", palette),
+        ThemeList::Failed(error) => status(
+            StatusKind::Error,
+            format!("Failed to load themes: {error}"),
+            palette,
+        ),
+        ThemeList::Loaded(themes) if themes.is_empty() => status(
+            StatusKind::Info,
+            "No themes available for this application.",
+            palette,
+        ),
+        ThemeList::Loaded(themes) => theme_grid(themes, palette),
+    }
+}
+
+/// Cards grouped by theme name; the backend returns variants of a theme together.
+fn theme_grid(themes: &[(Theme, bool)], palette: Palette) -> Div {
+    let mut list = div().flex().flex_col().gap_4();
+
+    for group in themes.chunk_by(|a, b| a.0.name() == b.0.name()) {
+        let mut cards = div().flex().flex_wrap().gap_2();
+
+        for (theme, installed) in group {
+            cards = cards.child(theme_card(theme, *installed, palette));
+        }
+
+        list = list.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(div().text_xl().child(group[0].0.name().to_owned()))
+                .child(cards),
+        );
+    }
+
+    list
+}
+
+fn theme_card(theme: &Theme, installed: bool, palette: Palette) -> Div {
+    let (label, color) = if installed {
+        ("Installed", palette.success.default)
+    } else {
+        ("Not installed", palette.foreground.muted)
+    };
+
+    div()
+        .w(px(200.0))
+        .flex()
+        .flex_col()
+        .gap_1()
+        .p_4()
+        .rounded(px(8.0))
+        .bg(palette.surface.muted.rgb())
+        .child(theme.variant().to_owned())
+        .child(div().text_color(color.rgb()).child(label))
 }

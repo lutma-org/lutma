@@ -1,6 +1,6 @@
 use gpui::{
-    App, Bounds, Div, QuitMode, Subscription, TaskExt, Window, WindowBounds, WindowOptions, div,
-    prelude::*, px, size,
+    App, Bounds, Div, QuitMode, Subscription, Task, TaskExt, Window, WindowBounds, WindowOptions,
+    div, prelude::*, px, size,
 };
 
 use gpui_platform::application;
@@ -10,7 +10,7 @@ use crate::{
     theme::{Appearance, Palette, Theme, ThemeCollection},
     views::about::about,
     views::settings::settings,
-    views::themes::{ThemeApp, load_theme_apps, theme_manager},
+    views::themes::{ThemeApp, ThemeList, load_theme_apps, load_themes, theme_manager},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -52,6 +52,8 @@ pub struct LutmaApp {
     pub dropdown_open: bool,
     pub theme_apps: Result<Vec<ThemeApp>, String>,
     pub selected_app: Option<String>,
+    pub theme_list: ThemeList,
+    theme_task: Option<Task<()>>,
     _appearance_subscription: Subscription,
 }
 
@@ -79,6 +81,8 @@ impl LutmaApp {
             dropdown_open: false,
             theme_apps: load_theme_apps(),
             selected_app: None,
+            theme_list: ThemeList::Idle,
+            theme_task: None,
             _appearance_subscription: subscription,
         }
     }
@@ -102,12 +106,29 @@ impl LutmaApp {
         self.dropdown_open = false;
     }
 
-    pub fn select_app(&mut self, port: String) {
+    pub fn select_app(&mut self, port: String, cx: &mut Context<Self>) {
         if self.selected_app.as_deref() == Some(port.as_str()) {
             self.selected_app = None;
-        } else {
-            self.selected_app = Some(port);
+            self.theme_list = ThemeList::Idle;
+            self.theme_task = None;
+            return;
         }
+
+        self.selected_app = Some(port.clone());
+        self.theme_list = ThemeList::Loading;
+
+        let load = cx.background_spawn(async move { load_themes(&port) });
+
+        // Replacing the task cancels the previous load, so stale results are never shown.
+        self.theme_task = Some(cx.spawn(async move |this, cx| {
+            let list = load.await;
+
+            this.update(cx, |this, cx| {
+                this.theme_list = list;
+                cx.notify();
+            })
+            .ok();
+        }));
     }
 
     pub fn navigate(&mut self, page: Page) {
