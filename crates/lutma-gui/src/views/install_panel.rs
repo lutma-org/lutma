@@ -7,21 +7,50 @@ use crate::{
     views::themes::Operation,
 };
 
-/// Bottom panel: selection, confirmation, progress and result of an installation.
+/// Bottom panel: the latest operation, plus the pending selection or its confirmation.
 pub fn install_panel(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Option<Div> {
-    match &app.operation {
+    let notice = notice(&app.operation, palette);
+
+    let actions = if app.confirming {
+        Some(confirmation(app, palette, cx))
+    } else if !app.operation.is_running() && !app.selected_themes.is_empty() {
+        Some(selection(app, palette, cx))
+    } else {
+        None
+    };
+
+    if notice.is_none() && actions.is_none() {
+        return None;
+    }
+
+    Some(
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .children(notice)
+            .children(actions),
+    )
+}
+
+fn notice(operation: &Operation, palette: Palette) -> Option<Div> {
+    let notice = match operation {
+        Operation::Idle => return None,
         Operation::Installing { ids, done, .. } => {
-            Some(progress("Installing themes", *done, ids.len(), palette))
+            progress("Installing themes", *done, ids.len(), palette)
         }
-        _ if app.confirming => Some(confirmation(app, palette, cx)),
         Operation::Finished {
             installed,
             failures,
-        } => Some(result(*installed, failures, palette)),
-        Operation::Failed(message) => Some(status(StatusKind::Error, message.clone(), palette)),
-        Operation::Idle if app.selected_themes.is_empty() => None,
-        Operation::Idle => Some(selection(app, palette, cx)),
-    }
+        } => result(*installed, failures, palette),
+        Operation::Applying(id) => {
+            status(StatusKind::Progress, format!("Applying {id}..."), palette)
+        }
+        Operation::Applied(id) => status(StatusKind::Success, format!("Applied {id}."), palette),
+        Operation::Failed(message) => status(StatusKind::Error, message.clone(), palette),
+    };
+
+    Some(notice)
 }
 
 pub fn button(

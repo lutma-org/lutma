@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use gpui::{Div, SharedString, div, prelude::*, px};
-use lutma_theme::{Theme, ThemeRegistry};
+use lutma_theme::{Theme, ThemeManager, ThemeRegistry, ThemeResult};
 
 use crate::{
     app::{LutmaApp, Page},
@@ -36,12 +36,14 @@ pub enum Operation {
         installed: usize,
         failures: Vec<String>,
     },
+    Applying(String),
+    Applied(String),
     Failed(String),
 }
 
 impl Operation {
     pub fn is_running(&self) -> bool {
-        matches!(self, Self::Installing { .. })
+        matches!(self, Self::Installing { .. } | Self::Applying(_))
     }
 
     /// Counts one more finished theme of a running installation.
@@ -79,27 +81,34 @@ pub fn load_themes(port: &str) -> ThemeList {
 
 /// Downloads and installs one theme. Blocks on network and filesystem.
 pub fn add_theme(port: &str, id: &str) -> Result<(), String> {
-    let registry = ThemeRegistry::load().map_err(|error| error.to_string())?;
-    let theme = find_theme(&registry, port, id)?;
-    let backend = lutma_theme::resolve_backend(port).map_err(|error| error.to_string())?;
+    with_theme(port, id, |backend, theme| {
+        backend.add_theme(std::slice::from_ref(theme))
+    })
+}
 
-    backend
-        .add_theme(std::slice::from_ref(theme))
-        .map_err(|error| error.to_string())
+/// Makes an installed theme the application's default. Writes its settings.
+pub fn set_theme(port: &str, id: &str) -> Result<(), String> {
+    with_theme(port, id, |backend, theme| {
+        backend.apply_theme(std::slice::from_ref(theme))
+    })
 }
 
 pub fn theme_path(port: &str, id: &str) -> Result<PathBuf, String> {
-    let registry = ThemeRegistry::load().map_err(|error| error.to_string())?;
-    let theme = find_theme(&registry, port, id)?;
-    let backend = lutma_theme::resolve_backend(port).map_err(|error| error.to_string())?;
-
-    backend.theme_path(theme).map_err(|error| error.to_string())
+    with_theme(port, id, |backend, theme| backend.theme_path(theme))
 }
 
-fn find_theme<'a>(registry: &'a ThemeRegistry, port: &str, id: &str) -> Result<&'a Theme, String> {
-    registry
+fn with_theme<T>(
+    port: &str,
+    id: &str,
+    action: impl FnOnce(&dyn ThemeManager, &Theme) -> ThemeResult<T>,
+) -> Result<T, String> {
+    let registry = ThemeRegistry::load().map_err(|error| error.to_string())?;
+    let theme = registry
         .find(port, id)
-        .ok_or_else(|| format!("Unknown theme: {id}"))
+        .ok_or_else(|| format!("Unknown theme: {id}"))?;
+    let backend = lutma_theme::resolve_backend(port).map_err(|error| error.to_string())?;
+
+    action(backend, theme).map_err(|error| error.to_string())
 }
 
 pub fn theme_manager(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
@@ -276,34 +285,69 @@ fn theme_card(
     let id = theme.id();
 
     if installed {
-        let button_id = SharedString::from(format!("show-{id}"));
+        card.child(apply_action(id.clone(), app, palette, cx))
+            .child(show_action(id, palette, cx))
+    } else {
+        card.child(select_action(theme, app, palette, cx))
+    }
+}
 
-        return card.child(
-            button(button_id, "Show in folder", false, palette).on_click(cx.listener(
-                move |this, _, _, cx| {
-                    this.show_theme(&id, cx);
-                    cx.notify();
-                },
-            )),
-        );
+fn apply_action(id: String, app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
+    if app.operation.is_running() {
+        return div().px_3().py_1().opacity(0.5).child("Apply");
     }
 
-    if let Operation::Installing { port, ids, .. } = &app.operation {
-        let installing = port == theme.app_port() && ids.contains(&id);
+    let button_id = SharedString::from(format!("apply-{id}"));
+
+    div().child(
+        button(button_id, "Apply", false, palette).on_click(cx.listener(move |this, _, _, cx| {
+            this.apply_theme(id.clone(), cx);
+            cx.notify();
+        })),
+    )
+}
+
+fn show_action(id: String, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
+    let button_id = SharedString::from(format!("show-{id}"));
+
+    div().child(
+        button(button_id, "Show in folder", false, palette).on_click(cx.listener(
+            move |this, _, _, cx| {
+                this.show_theme(&id, cx);
+                cx.notify();
+            },
+        )),
+    )
+}
+
+fn select_action(
+    theme: &Theme,
+    app: &LutmaApp,
+    palette: Palette,
+    cx: &mut Context<LutmaApp>,
+) -> Div {
+    let id = theme.id();
+
+    if app.operation.is_running() {
+        let installing = matches!(
+            &app.operation,
+            Operation::Installing { port, ids, .. }
+                if port == theme.app_port() && ids.contains(&id)
+        );
         let label = if installing {
             "Installing..."
         } else {
             "Select"
         };
 
-        return card.child(div().px_3().py_1().opacity(0.5).child(label));
+        return div().px_3().py_1().opacity(0.5).child(label);
     }
 
     let selected = app.selected_themes.contains(&id);
     let label = if selected { "Selected" } else { "Select" };
     let button_id = SharedString::from(format!("select-{id}"));
 
-    card.child(
+    div().child(
         button(button_id, label, selected, palette).on_click(cx.listener(move |this, _, _, cx| {
             this.toggle_theme(id.clone());
             cx.notify();
