@@ -239,4 +239,20 @@ impl ThemeManager for WindowsTerminal {
 
         Ok(themes)
     }
+
+    fn theme_path(&self, theme: &Theme) -> ThemeResult<PathBuf> {
+        if theme.app_port() != "wt" {
+            return Err("Theme is not intended for Windows Terminal".into());
+        }
+
+        let fragment_path = Self::resolve_fragment_path(theme)
+            .ok_or_else(|| io::Error::other("LOCALAPPDATA not found"))?;
+
+        if !fragment_path.is_file() {
+            return Err("Theme is not installed".into());
+        }
+
+        // Explorer rejects the forward slashes in `FRAGMENT_PATH`.
+        Ok(fragment_path.components().collect())
+    }
 }

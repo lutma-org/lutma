@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::error::Error;
+use std::path::PathBuf;
 
 mod manifest;
 mod registry;
@@ -21,6 +22,9 @@ pub trait ThemeManager {
     fn remove_theme(&self, themes: &[Theme]) -> ThemeResult<()>;
     fn fetch_theme(&self, theme: &Theme) -> ThemeResult<serde_json::Value>;
     fn list_themes(&self, installed_only: bool) -> ThemeResult<Vec<(Theme, bool)>>;
+
+    /// Location of an installed theme; fails if the theme is not installed.
+    fn theme_path(&self, theme: &Theme) -> ThemeResult<PathBuf>;
 }
 
 /// List each registered application's themes once, in registry order.
