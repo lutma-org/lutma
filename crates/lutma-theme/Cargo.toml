@@ -2,6 +2,8 @@
 name = "lutma-theme"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 jsonc-parser = { version = "0.34.2", features = ["serde"] }

@@ -114,3 +114,7 @@ Build the entire workspace using Cargo's release profile:
 ```bash
 pixi run build:release
 ```
+
+## License
+
+Lutma is licensed under [GPL-3.0-or-later](LICENSE).
