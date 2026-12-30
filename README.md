@@ -1,13 +1,14 @@
-# Lutma - environment manager of the future
+<h1 align="center">Lutma - environment manager of the future</h1>
 
-| Lutma GUI |
-| :---: |
-| ![Lutma GUI](assets/gui-showcase.png) |
-| Current graphical interface powered by GPUI. |
+<p align="center">
+  <img src="assets/gui-showcase.png" alt="Lutma GUI" width="900">
+  <br>
+  <em>Current graphical interface powered by GPUI.</em>
+</p>
 
 > [!NOTE]
 > Lutma's GUI is under active development and is not yet feature-complete.
-> The screenshot showcases the current UI design.
+> Themes currently has one functional port (Windows Terminal). Other ports are planned.
 
 ## What is Lutma?
 
