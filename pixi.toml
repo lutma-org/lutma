@@ -8,36 +8,30 @@ license = "GPL-3.0-or-later"
 license-file = "LICENSE"
 
 [tasks]
-# Check the entire workspace
-check = "cargo check --workspace --all-targets --locked --keep-going"
+check = { cmd = "cargo check --workspace --all-targets --locked --keep-going", description = "Check the entire workspace" }
 
-# Build the entire workspace
-build = "cargo build --workspace --locked"
-"build:release" = "cargo build --workspace --release --locked"
+build = { cmd = "cargo build --workspace --locked", description = "Build the entire workspace (debug)" }
+"build:release" = { cmd = "cargo build --workspace --release --locked", description = "Build the entire workspace (release)" }
 
-# Format Rust and TOML files
-fmt = "cargo fmt --all && tombi format"
-"fmt:check" = "cargo fmt --all -- --check && tombi format --check"
+"run:gui" = { cmd = "cargo run -p lutma-gui --locked", description = "Run the GUI" }
+"run:cli" = { cmd = "cargo run -p lutma-cli --locked --", description = "Run the CLI, followed by its arguments" }
 
-# Lint Rust and TOML files
-lint = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint"
-"lint:strict" = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint --error-on-warnings", env = { CARGO_BUILD_WARNINGS = "deny" } }
+fmt = { cmd = "cargo fmt --all && tombi format", description = "Format Rust and TOML files" }
+"fmt:check" = { cmd = "cargo fmt --all -- --check && tombi format --check", description = "Check Rust and TOML formatting" }
 
-# Run workspace tests
-test = "cargo test --workspace --locked --no-fail-fast"
+lint = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint", description = "Lint Rust and TOML files" }
+"lint:strict" = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint --error-on-warnings", env = { CARGO_BUILD_WARNINGS = "deny" }, description = "Lint and fail on warnings" }
 
-# Generate documentation
-doc = "cargo doc --workspace --no-deps --locked"
+test = { cmd = "cargo test --workspace --locked --no-fail-fast", description = "Run workspace tests" }
 
-# Inspect dependencies
-"deps:tree" = "cargo tree --workspace --locked"
-"deps:duplicates" = "cargo tree --workspace --duplicates --locked"
+doc = { cmd = "cargo doc --workspace --no-deps --locked", description = "Generate documentation" }
 
-# Continuous integration
-ci = { depends-on = ["fmt:check", "lint:strict", "test"] }
+"deps:tree" = { cmd = "cargo tree --workspace --locked", description = "Show the dependency tree" }
+"deps:duplicates" = { cmd = "cargo tree --workspace --duplicates --locked", description = "Show duplicate dependencies" }
 
-# Clean build artifacts
-clean = "cargo clean"
+ci = { depends-on = ["fmt:check", "lint:strict", "test"], description = "Run all CI checks" }
+
+clean = { cmd = "cargo clean", description = "Remove build artifacts" }
 
 [dependencies]
 rust = "==1.100.1"
