@@ -13,7 +13,7 @@ use crate::{
     views::about::about,
     views::settings::settings,
     views::themes::{
-        Operation, ThemeApp, ThemeList, add_theme, load_theme_apps, load_themes, set_theme,
+        Change, Operation, ThemeApp, ThemeList, add_theme, load_theme_apps, load_themes,
         theme_manager, theme_path,
     },
 };
@@ -65,6 +65,7 @@ pub struct LutmaApp {
     pub operation: Operation,
     pub selected_themes: BTreeSet<String>,
     pub confirming: bool,
+    pub pending_removal: Option<String>,
     operation_task: Option<Task<()>>,
     _appearance_subscription: Subscription,
 }
@@ -98,6 +99,7 @@ impl LutmaApp {
             operation: Operation::Idle,
             selected_themes: BTreeSet::new(),
             confirming: false,
+            pending_removal: None,
             operation_task: None,
             _appearance_subscription: subscription,
         }
@@ -130,6 +132,7 @@ impl LutmaApp {
 
         self.selected_themes.clear();
         self.confirming = false;
+        self.pending_removal = None;
 
         if self.selected_app.as_deref() == Some(port.as_str()) {
             self.selected_app = None;
@@ -169,6 +172,17 @@ impl LutmaApp {
 
         self.operation = Operation::Idle;
         self.confirming = false;
+        self.pending_removal = None;
+    }
+
+    pub fn request_removal(&mut self, id: String) {
+        if self.operation.is_running() {
+            return;
+        }
+
+        self.operation = Operation::Idle;
+        self.confirming = false;
+        self.pending_removal = Some(id);
     }
 
     pub fn install_selected(&mut self, cx: &mut Context<Self>) {
@@ -236,7 +250,8 @@ impl LutmaApp {
         }));
     }
 
-    pub fn apply_theme(&mut self, id: String, cx: &mut Context<Self>) {
+    /// Applies or removes one installed theme in the background.
+    pub fn change_theme(&mut self, change: Change, id: String, cx: &mut Context<Self>) {
         if self.operation.is_running() {
             return;
         }
@@ -246,21 +261,24 @@ impl LutmaApp {
         };
 
         self.confirming = false;
-        self.operation = Operation::Applying(id.clone());
+        self.pending_removal = None;
+        self.operation = Operation::Changing(change, id.clone());
 
         let (worker_port, worker_id) = (port.clone(), id.clone());
-        let apply = cx.background_spawn(async move { set_theme(&worker_port, &worker_id) });
+        let work = cx.background_spawn(async move { change.run(&worker_port, &worker_id) });
 
         self.operation_task = Some(cx.spawn(async move |this, cx| {
-            let result = apply.await;
+            let result = work.await;
 
             this.update(cx, |this, cx| {
                 this.operation = match result {
-                    Ok(()) => Operation::Applied(id),
-                    Err(error) => Operation::Failed(format!("Failed to apply {id}: {error}")),
+                    Ok(()) => Operation::Changed(change, id),
+                    Err(error) => {
+                        Operation::Failed(format!("Failed to {} {id}: {error}", change.verb()))
+                    }
                 };
 
-                // The theme may have been removed outside the GUI.
+                // The backend or another tool may have changed what is installed.
                 if this.selected_app.as_deref() == Some(port.as_str()) {
                     this.reload_themes(port, cx);
                 }

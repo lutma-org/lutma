@@ -4,14 +4,16 @@ use crate::{
     app::LutmaApp,
     components::status::{StatusKind, progress, status},
     theme::Palette,
-    views::themes::Operation,
+    views::themes::{Change, Operation},
 };
 
 /// Bottom panel: the latest operation, plus the pending selection or its confirmation.
 pub fn install_panel(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Option<Div> {
     let notice = notice(&app.operation, palette);
 
-    let actions = if app.confirming {
+    let actions = if let Some(id) = &app.pending_removal {
+        Some(removal_confirmation(id, palette, cx))
+    } else if app.confirming {
         Some(confirmation(app, palette, cx))
     } else if !app.operation.is_running() && !app.selected_themes.is_empty() {
         Some(selection(app, palette, cx))
@@ -43,10 +45,22 @@ fn notice(operation: &Operation, palette: Palette) -> Option<Div> {
             installed,
             failures,
         } => result(*installed, failures, palette),
-        Operation::Applying(id) => {
-            status(StatusKind::Progress, format!("Applying {id}..."), palette)
+        Operation::Changing(change, id) => {
+            let verb = match change {
+                Change::Apply => "Applying",
+                Change::Remove => "Removing",
+            };
+
+            status(StatusKind::Progress, format!("{verb} {id}..."), palette)
         }
-        Operation::Applied(id) => status(StatusKind::Success, format!("Applied {id}."), palette),
+        Operation::Changed(change, id) => {
+            let verb = match change {
+                Change::Apply => "Applied",
+                Change::Remove => "Removed",
+            };
+
+            status(StatusKind::Success, format!("{verb} {id}."), palette)
+        }
         Operation::Failed(message) => status(StatusKind::Error, message.clone(), palette),
     };
 
@@ -90,6 +104,7 @@ fn selection(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Di
             button("install-selected", label, true, palette).on_click(cx.listener(
                 |this, _, _, cx| {
                     this.confirming = true;
+                    this.pending_removal = None;
                     cx.notify();
                 },
             )),
@@ -125,6 +140,34 @@ fn confirmation(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) ->
                 button("cancel-install", "Cancel", false, palette).on_click(cx.listener(
                     |this, _, _, cx| {
                         this.confirming = false;
+                        cx.notify();
+                    },
+                )),
+            ),
+    )
+}
+
+fn removal_confirmation(id: &str, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
+    let question = format!("Remove {id}? If it is in use, the terminal falls back to Campbell.");
+    let removed = id.to_owned();
+
+    status(StatusKind::Info, question, palette).child(
+        div()
+            .mt_2()
+            .flex()
+            .gap_2()
+            .child(
+                button("confirm-removal", "Remove", false, palette)
+                    .text_color(palette.error.default.rgb())
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.change_theme(Change::Remove, removed.clone(), cx);
+                        cx.notify();
+                    })),
+            )
+            .child(
+                button("cancel-removal", "Cancel", false, palette).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.pending_removal = None;
                         cx.notify();
                     },
                 )),

@@ -36,20 +36,48 @@ pub enum Operation {
         installed: usize,
         failures: Vec<String>,
     },
-    Applying(String),
-    Applied(String),
+    Changing(Change, String),
+    Changed(Change, String),
     Failed(String),
 }
 
 impl Operation {
     pub fn is_running(&self) -> bool {
-        matches!(self, Self::Installing { .. } | Self::Applying(_))
+        matches!(self, Self::Installing { .. } | Self::Changing(..))
     }
 
     /// Counts one more finished theme of a running installation.
     pub fn advance(&mut self) {
         if let Self::Installing { done, .. } = self {
             *done += 1;
+        }
+    }
+}
+
+/// Operation on one installed theme.
+#[derive(Clone, Copy)]
+pub enum Change {
+    Apply,
+    Remove,
+}
+
+impl Change {
+    /// Runs the change. Writes the application's settings, so it may block.
+    pub fn run(self, port: &str, id: &str) -> Result<(), String> {
+        with_theme(port, id, |backend, theme| {
+            let themes = std::slice::from_ref(theme);
+
+            match self {
+                Self::Apply => backend.apply_theme(themes),
+                Self::Remove => backend.remove_theme(themes),
+            }
+        })
+    }
+
+    pub fn verb(self) -> &'static str {
+        match self {
+            Self::Apply => "apply",
+            Self::Remove => "remove",
         }
     }
 }
@@ -83,13 +111,6 @@ pub fn load_themes(port: &str) -> ThemeList {
 pub fn add_theme(port: &str, id: &str) -> Result<(), String> {
     with_theme(port, id, |backend, theme| {
         backend.add_theme(std::slice::from_ref(theme))
-    })
-}
-
-/// Makes an installed theme the application's default. Writes its settings.
-pub fn set_theme(port: &str, id: &str) -> Result<(), String> {
-    with_theme(port, id, |backend, theme| {
-        backend.apply_theme(std::slice::from_ref(theme))
     })
 }
 
@@ -285,33 +306,53 @@ fn theme_card(
     let id = theme.id();
 
     if installed {
-        card.child(apply_action(id.clone(), app, palette, cx))
-            .child(show_action(id, palette, cx))
+        card.child(installed_actions(id, app, palette, cx))
     } else {
         card.child(select_action(theme, app, palette, cx))
     }
 }
 
-fn apply_action(id: String, app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
-    if app.operation.is_running() {
-        return div().px_3().py_1().opacity(0.5).child("Apply");
-    }
+fn installed_actions(
+    id: String,
+    app: &LutmaApp,
+    palette: Palette,
+    cx: &mut Context<LutmaApp>,
+) -> Div {
+    let show_id = SharedString::from(format!("show-{id}"));
+    let apply_id = SharedString::from(format!("apply-{id}"));
+    let remove_id = SharedString::from(format!("remove-{id}"));
+    let (applied, removed) = (id.clone(), id.clone());
 
-    let button_id = SharedString::from(format!("apply-{id}"));
+    let changes = if app.operation.is_running() {
+        div()
+            .flex()
+            .gap_1()
+            .child(div().px_3().py_1().opacity(0.5).child("Apply"))
+            .child(div().px_3().py_1().opacity(0.5).child("Remove"))
+    } else {
+        div()
+            .flex()
+            .gap_1()
+            .child(
+                button(apply_id, "Apply", false, palette).on_click(cx.listener(
+                    move |this, _, _, cx| {
+                        this.change_theme(Change::Apply, applied.clone(), cx);
+                        cx.notify();
+                    },
+                )),
+            )
+            .child(
+                button(remove_id, "Remove", false, palette)
+                    .text_color(palette.error.default.rgb())
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.request_removal(removed.clone());
+                        cx.notify();
+                    })),
+            )
+    };
 
-    div().child(
-        button(button_id, "Apply", false, palette).on_click(cx.listener(move |this, _, _, cx| {
-            this.apply_theme(id.clone(), cx);
-            cx.notify();
-        })),
-    )
-}
-
-fn show_action(id: String, palette: Palette, cx: &mut Context<LutmaApp>) -> Div {
-    let button_id = SharedString::from(format!("show-{id}"));
-
-    div().child(
-        button(button_id, "Show in folder", false, palette).on_click(cx.listener(
+    div().flex().flex_col().gap_1().child(changes).child(
+        button(show_id, "Show in folder", false, palette).on_click(cx.listener(
             move |this, _, _, cx| {
                 this.show_theme(&id, cx);
                 cx.notify();
