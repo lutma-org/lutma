@@ -33,7 +33,7 @@ for public distribution.
 ## Theme management
 
 The theme module currently supports theme installation, application,
-removal and listing for selected applications.
+removal and listing for selected applications, from both the CLI and the GUI.
 
 ### Supported applications
 
@@ -46,7 +46,7 @@ Additional applications and themes will be introduced as the module evolves.
 For information about listing available themes, run:
 
 ```bash
-pixi run cargo run -p lutma-cli -- theme list --help
+pixi run run:cli theme list --help
 ```
 
 ## Development
@@ -71,6 +71,8 @@ pixi install --locked
 | `pixi run check` | Check the entire workspace |
 | `pixi run build` | Build the entire workspace |
 | `pixi run build:release` | Build the workspace in release mode |
+| `pixi run run:gui` | Run the GUI |
+| `pixi run run:cli <arguments>` | Run the CLI |
 | `pixi run fmt` | Format Rust and TOML files |
 | `pixi run fmt:check` | Check formatting without modifying files |
 | `pixi run lint` | Lint Rust and TOML files |
@@ -91,13 +93,13 @@ pixi run test
 ### Running the CLI
 
 ```bash
-pixi run cargo run -p lutma-cli -- <arguments>
+pixi run run:cli <arguments>
 ```
 
 To display the available commands and arguments:
 
 ```bash
-pixi run cargo run -p lutma-cli -- --help
+pixi run run:cli --help
 ```
 
 ### Running the GUI
@@ -105,7 +107,7 @@ pixi run cargo run -p lutma-cli -- --help
 To launch Lutma's graphical interface:
 
 ```bash
-pixi run cargo run -p lutma-gui
+pixi run run:gui
 ```
 
 ### Release builds
