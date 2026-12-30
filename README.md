@@ -8,7 +8,7 @@
 
 > [!NOTE]
 > Lutma's GUI is under active development and is not yet feature-complete.
-> Themes currently has one functional port (Windows Terminal). Other ports are planned.
+> Themes currently have one functional port (Windows Terminal). Other ports are planned.
 
 ## What is Lutma?
 
