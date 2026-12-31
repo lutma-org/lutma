@@ -31,7 +31,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_9.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rust-1.100.1-h7b7a376_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/tombi-1.12.0-hf19af3b_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/tombi-1.12.11-hf19af3b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/kernel-headers_linux-64-4.18.0-he073ed8_9.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_109.conda
@@ -44,12 +44,12 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-unix_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-apple-darwin-1.100.1-h9cb622b_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rust-1.100.1-h0a167cc_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/osx-64/tombi-1.12.0-ha493ad3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/tombi-1.12.11-ha493ad3_0.conda
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-src-1.100.1-win_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-pc-windows-msvc-1.100.1-h5a2a77e_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/rust-1.100.1-h72017ee_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/win-64/tombi-1.12.0-h5d0c3f9_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/win-64/tombi-1.12.11-h5d0c3f9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/ucrt-10.0.28000.0-h57928b3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/vc-14.5-h17caf24_46.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-h0e191be_46.conda
@@ -192,19 +192,18 @@ packages:
     - __glibc >=2.17
   size: 204324648
   timestamp: 1796262354239
-- conda: https://conda.anaconda.org/conda-forge/linux-64/tombi-1.12.0-hf19af3b_0.conda
-  sha256: 6fad73d5d32dd104913c9748bc8cbdd0d31db9a9becbb99bb9891103ee51e6ce
-  md5: d3e57dd8e7de643935f160f764c7b6d1
+- conda: https://conda.anaconda.org/conda-forge/linux-64/tombi-1.12.11-hf19af3b_0.conda
+  sha256: fa6d18f88f4cd96c38fc196e33d01292ba5e5f6748d51229025d61ab70548e77
+  md5: 5a3fb4506e5b862e55626633ea358f41
   depends:
-  - __glibc >=2.17,<3.0.a0
   - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
   constrains:
   - __glibc >=2.17
   license: MIT
-  license_family: MIT
   run_exports: {}
-  size: 7730310
-  timestamp: 1796846329185
+  size: 7872636
+  timestamp: 1798593646822
 - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda
   sha256: 47d682b9f6d6ec9eb1a6e6c3e75ea6273e899e78fb7fc59f81d39745009fbc60
   md5: aa459086047c0e5e27023ab19f8cb86a
@@ -339,18 +338,17 @@ packages:
     - __osx >=11.0
   size: 137627524
   timestamp: 1796795962094
-- conda: https://conda.anaconda.org/conda-forge/osx-64/tombi-1.12.0-ha493ad3_0.conda
-  sha256: ddacacbb690c809034ab85b1f6e07e0154b26f635d4e4b706edc36de42785ad1
-  md5: 1b1158c2c8003e2c5160c699835dd7ca
+- conda: https://conda.anaconda.org/conda-forge/osx-64/tombi-1.12.11-ha493ad3_0.conda
+  sha256: aec5aea0b02ee0dbf2997c6ffaa0d1f9c0aea956f5389dc4fd2ad17020c5056d
+  md5: 6b6653dbfa5ac3c431da071ab43abb62
   depends:
   - __osx >=11.0
   constrains:
   - __osx >=11.0
   license: MIT
-  license_family: MIT
   run_exports: {}
-  size: 7603631
-  timestamp: 1796846539616
+  size: 7796507
+  timestamp: 1798593724992
 - conda: https://conda.anaconda.org/conda-forge/win-64/rust-1.100.1-h72017ee_0.conda
   sha256: 9dda84d6e6279dad757eff9cf9a9de9911ef30353423c4f427be6bd610cfaa92
   md5: 5d5764a3a5bf9c55bf0f93fd4f75ef3e
@@ -361,18 +359,17 @@ packages:
   run_exports: {}
   size: 232783371
   timestamp: 1796262341353
-- conda: https://conda.anaconda.org/conda-forge/win-64/tombi-1.12.0-h5d0c3f9_0.conda
-  sha256: 4a5d4511f3d2d3fe98f94199c3860f3c26cbea42bec94ebfd151bf19bb096ee2
-  md5: b47cc65703dc653daf78bfce2f20a1e0
+- conda: https://conda.anaconda.org/conda-forge/win-64/tombi-1.12.11-h5d0c3f9_0.conda
+  sha256: f7180876b45fa9750616baf268adace03c4d7f811aa1cc9f114b16500617fef4
+  md5: 0244474909ae7db63004178f3db129bc
   depends:
   - vc >=14.3,<15
   - vc14_runtime >=14.44.35211
   - ucrt >=10.0.20348.0
   license: MIT
-  license_family: MIT
   run_exports: {}
-  size: 8613562
-  timestamp: 1796846326799
+  size: 8845495
+  timestamp: 1798593614747
 - conda: https://conda.anaconda.org/conda-forge/win-64/ucrt-10.0.28000.0-h57928b3_0.conda
   sha256: 46c94185993682f9173d51757b10e4d1856b5c32bc9e4fc77f6be5bba9a14e77
   md5: f7eae9950f06afeeb0c2429efd1722f1
