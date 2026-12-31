@@ -47,3 +47,19 @@ clean = { cmd = "cargo clean", description = "Remove build artifacts" }
 rust = "==1.100.1"
 tombi = "==1.12.11"
 rust-src = "==1.100.1"
+
+# Linux-only build dependencies for lutma-gui (GPUI). Windows is not affected.
+# The linker from the Pixi toolchain does not search system library paths by
+# default, so the libraries must come from the same environment.
+[target.linux-64.dependencies]
+# Keyboard handling on Wayland and X11 (-lxkbcommon, -lxkbcommon-x11).
+libxkbcommon = "==1.13.3"
+# Without it, the system pkg-config adds /usr/lib to the linker search path,
+# which mixes system glibc with the Pixi sysroot (undefined __libc_csu_*).
+pkg-config = "==0.29.2"
+# Font rendering.
+freetype = "==2.15.0"
+# Font discovery.
+fontconfig = "==2.19.0"
+# Required by fontconfig.pc; pkg-config fails on fontconfig without it.
+expat = "==2.11.0"
