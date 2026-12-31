@@ -11,25 +11,35 @@ license-file = "LICENSE"
 check = { cmd = "cargo check --workspace --all-targets --locked --keep-going", description = "Check the entire workspace" }
 
 build = { cmd = "cargo build --workspace --locked", description = "Build the entire workspace (debug)" }
-"build:release" = { cmd = "cargo build --workspace --release --locked", description = "Build the entire workspace (release)" }
+build-release = { cmd = "cargo build --workspace --release --locked", description = "Build the entire workspace (release)" }
 
-"run:gui" = { cmd = "cargo run -p lutma-gui --locked", description = "Run the GUI" }
-"run:cli" = { cmd = "cargo run -p lutma-cli --locked --", description = "Run the CLI, followed by its arguments" }
+run-gui = { cmd = "cargo run -p lutma-gui --locked", description = "Run the GUI" }
+run-cli = { cmd = "cargo run -p lutma-cli --locked --", description = "Run the CLI, followed by its arguments" }
 
-fmt = { cmd = "cargo fmt --all && tombi format", description = "Format Rust and TOML files" }
-"fmt:check" = { cmd = "cargo fmt --all -- --check && tombi format --check", description = "Check Rust and TOML formatting" }
+fmt-rust = { cmd = "cargo fmt --all" }
+fmt-toml = { cmd = "tombi format" }
+fmt = { depends-on = ["fmt-rust", "fmt-toml"], description = "Format Rust and TOML files" }
 
-lint = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint", description = "Lint Rust and TOML files" }
-"lint:strict" = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going && tombi lint --error-on-warnings", env = { CARGO_BUILD_WARNINGS = "deny" }, description = "Lint and fail on warnings" }
+fmt-check-rust = { cmd = "cargo fmt --all -- --check" }
+fmt-check-toml = { cmd = "tombi format --check" }
+fmt-check = { depends-on = ["fmt-check-rust", "fmt-check-toml"], description = "Check Rust and TOML formatting" }
+
+lint-rust = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going" }
+lint-toml = { cmd = "tombi lint" }
+lint = { depends-on = ["lint-rust", "lint-toml"], description = "Lint Rust and TOML files" }
+
+lint-strict-rust = { cmd = "cargo clippy --workspace --all-targets --locked --keep-going", env = { CARGO_BUILD_WARNINGS = "deny" } }
+lint-strict-toml = { cmd = "tombi lint --error-on-warnings" }
+lint-strict = { depends-on = ["lint-strict-rust", "lint-strict-toml"], description = "Lint and fail on warnings" }
 
 test = { cmd = "cargo test --workspace --locked --no-fail-fast", description = "Run workspace tests" }
 
 doc = { cmd = "cargo doc --workspace --no-deps --locked", description = "Generate documentation" }
 
-"deps:tree" = { cmd = "cargo tree --workspace --locked", description = "Show the dependency tree" }
-"deps:duplicates" = { cmd = "cargo tree --workspace --duplicates --locked", description = "Show duplicate dependencies" }
+deps-tree = { cmd = "cargo tree --workspace --locked", description = "Show the dependency tree" }
+deps-duplicates = { cmd = "cargo tree --workspace --duplicates --locked", description = "Show duplicate dependencies" }
 
-ci = { depends-on = ["fmt:check", "lint:strict", "test"], description = "Run all CI checks" }
+ci = { depends-on = ["fmt-check", "lint-strict", "test"], description = "Run all CI checks" }
 
 clean = { cmd = "cargo clean", description = "Remove build artifacts" }
 
