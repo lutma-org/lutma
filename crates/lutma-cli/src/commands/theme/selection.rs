@@ -180,6 +180,7 @@ mod tests {
     fn named_theme(name: &str, port: &str, variant: &str) -> Theme {
         Theme::new(
             name.into(),
+            name.into(),
             variant.into(),
             port.into(),
             port.into(),

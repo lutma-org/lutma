@@ -12,7 +12,13 @@ pub fn sidebar(selected: Page, palette: Palette, cx: &mut Context<LutmaApp>) -> 
         .flex_col()
         .p_4()
         .gap_2()
-        .child(div().text_2xl().p_2().child("Lutma"))
+        .child(
+            div()
+                .text_2xl()
+                .p_2()
+                .text_color(palette.accent.default.rgb())
+                .child("Lutma"),
+        )
         .child(
             div()
                 .flex()

@@ -89,7 +89,11 @@ pub fn button(
         .bg(background.rgb())
         .text_color(foreground.rgb())
         .cursor_pointer()
-        .hover(|style| style.opacity(0.85))
+        .hover(move |style| {
+            style
+                .opacity(0.85)
+                .border_color(palette.primary.bright.rgb())
+        })
         .active(|style| style.opacity(0.7))
         .child(label.into())
 }
@@ -123,7 +127,7 @@ fn confirmation(app: &LutmaApp, palette: Palette, cx: &mut Context<LutmaApp>) ->
     let names: Vec<&str> = app.selected_themes.iter().map(String::as_str).collect();
     let question = format!("Install {} theme(s): {}?", names.len(), names.join(", "));
 
-    status(StatusKind::Info, question, palette).child(
+    status(StatusKind::Pending, question, palette).child(
         div()
             .mt_2()
             .flex()
@@ -151,7 +155,7 @@ fn removal_confirmation(id: &str, palette: Palette, cx: &mut Context<LutmaApp>) 
     let question = format!("Remove {id}? If it is in use, the terminal falls back to Campbell.");
     let removed = id.to_owned();
 
-    status(StatusKind::Info, question, palette).child(
+    status(StatusKind::Warning, question, palette).child(
         div()
             .mt_2()
             .flex()

@@ -11,13 +11,18 @@ use crate::theme::Palette;
 pub enum StatusKind {
     Info,
     Progress,
+    Pending,
     Success,
+    Warning,
     Error,
 }
 
 pub fn status(kind: StatusKind, message: impl Into<SharedString>, palette: Palette) -> Div {
     let accent = match kind {
-        StatusKind::Info | StatusKind::Progress => palette.info.default,
+        StatusKind::Info => palette.info.default,
+        StatusKind::Progress => palette.progress.default,
+        StatusKind::Pending => palette.pending.default,
+        StatusKind::Warning => palette.warn.default,
         StatusKind::Success => palette.success.default,
         StatusKind::Error => palette.error.default,
     };
@@ -67,7 +72,7 @@ pub fn progress(label: &str, done: usize, total: usize, palette: Palette) -> Div
                     .h_full()
                     .w(relative(fraction))
                     .rounded(px(3.0))
-                    .bg(palette.info.default.rgb()),
+                    .bg(palette.progress.default.rgb()),
             ),
     )
 }

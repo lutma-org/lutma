@@ -41,6 +41,7 @@ impl ThemeRegistry {
 
                     themes.push(Theme::new(
                         theme.id.clone(),
+                        theme.name.clone(),
                         variant.clone(),
                         app.id.clone(),
                         app.name.clone(),
@@ -68,6 +69,7 @@ impl ThemeRegistry {
             .find(|theme| theme.app_port() == app && theme.id() == selector)
     }
 
+    #[cfg(target_os = "windows")]
     pub(crate) fn into_themes(self) -> Vec<Theme> {
         self.themes
     }

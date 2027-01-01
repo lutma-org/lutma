@@ -81,7 +81,7 @@ pub fn theme_dropdown(app: &LutmaApp, theme: &Theme, cx: &mut Context<LutmaApp>)
                         this.dropdown_open = false;
                         cx.notify();
                     }))
-                    .child(option.name.clone()),
+                    .child(format!("{} ({})", option.name, option.variant.label())),
             );
         }
 

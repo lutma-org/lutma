@@ -6,8 +6,4 @@ pub struct ApplicationManifest {
     pub id: String,
     pub name: String,
     pub category: String,
-    #[allow(dead_code)]
-    pub platforms: Vec<String>,
-    #[allow(dead_code)]
-    pub format: String,
 }

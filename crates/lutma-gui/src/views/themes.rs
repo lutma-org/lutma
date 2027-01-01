@@ -271,7 +271,7 @@ fn theme_grid(
                 .flex()
                 .flex_col()
                 .gap_2()
-                .child(div().text_xl().child(group[0].0.name().to_owned()))
+                .child(div().text_xl().child(group[0].0.title().to_owned()))
                 .child(cards),
         );
     }
@@ -289,7 +289,7 @@ fn theme_card(
     let (label, color) = if installed {
         ("Installed", palette.success.default)
     } else {
-        ("Not installed", palette.error.default)
+        ("Not installed", palette.neutral.default)
     };
 
     let card = div()
