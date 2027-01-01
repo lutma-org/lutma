@@ -22,6 +22,10 @@ How to contribute a change depends on how much it affects the project:
 
 If you are unsure, open an issue first. The architecture for community modules is not defined yet.
 
+> [!IMPORTANT]
+> Contributions go through pull requests. Take particular care with shared code, such as `lutma-core`, because a change there can affect other crates.
+> Maintainers may commit small documentation and maintenance changes directly to `master`. Changes to shared code go through a pull request, including those by maintainers.
+
 ### Adding a theme
 
 1. Add or update the manifest in `crates/lutma-theme/src/port-fragments/<app>/themes/`.
