@@ -1,10 +1,8 @@
 use gpui::{Rgba, Window, WindowAppearance, rgb};
 use serde::Deserialize;
-use std::{
-    error::Error,
-    fs, io,
-    path::{Path, PathBuf},
-};
+use std::error::Error;
+
+const BUILTIN_THEMES: &[&str] = &[include_str!("../assets/themes/lutma.json")];
 
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -104,42 +102,16 @@ pub struct ThemeCollection {
 }
 
 impl ThemeCollection {
-    fn directory() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/themes")
-    }
-
-    pub fn load(name: &str) -> Result<Self, Box<dyn Error>> {
-        let path = Self::directory().join(format!("{name}.json"));
-        let content = fs::read_to_string(path)?;
-
-        Ok(serde_json::from_str(&content)?)
-    }
-
     pub fn load_all() -> Result<Self, Box<dyn Error>> {
-        let mut names = Vec::new();
         let mut themes = Vec::new();
 
-        for entry in fs::read_dir(Self::directory())? {
-            let entry = entry?;
-            let path = entry.path();
-
-            if !path.is_file() || path.extension().and_then(|ext| ext.to_str()) != Some("json") {
-                continue;
-            }
-
-            if let Some(name) = path.file_stem().and_then(|name| name.to_str()) {
-                names.push(name.to_owned());
-            }
-        }
-
-        names.sort();
-
-        for name in names {
-            themes.extend(Self::load(&name)?.themes);
+        for &content in BUILTIN_THEMES {
+            let collection: Self = serde_json::from_str(content)?;
+            themes.extend(collection.themes);
         }
 
         if themes.is_empty() {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "No themes available").into());
+            return Err("No themes available".into());
         }
 
         Ok(Self { themes })
