@@ -46,7 +46,7 @@ enum ThemeCommands {
 }
 
 #[derive(Parser)]
-#[command(version, about, long_about = None)]
+#[command(version, about = "Lutma - environment manager", long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
